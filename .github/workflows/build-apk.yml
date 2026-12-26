@@ -1,0 +1,55 @@
+
+name: Build Aftab Relax Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Find and extract Android project ZIP
+        run: |
+          ZIP=$(find . -maxdepth 2 -iname "*ANDROID_APP_PROJECT*.zip" | head -n 1)
+          if [ -z "$ZIP" ]; then
+            echo "Android project ZIP not found"
+            exit 1
+          fi
+          mkdir android-project
+          unzip -q "$ZIP" -d android-project
+          find android-project -maxdepth 3 -type f | head -100
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build APK
+        run: |
+          cd android-project
+          WRAPPER=$(find . -name gradlew -type f | head -n 1)
+          if [ -z "$WRAPPER" ]; then
+            echo "Gradle wrapper not found in ZIP"
+            exit 1
+          fi
+          chmod +x "$WRAPPER"
+          cd "$(dirname "$WRAPPER")"
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aftab-Relax-Android-APK
+          path: android-project/**/build/outputs/apk/**/*.apk
+          if-no-files-found: error
