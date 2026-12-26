@@ -1,0 +1,22 @@
+AFTAB RELAX MASSAGE SERVICE — ANDROID APP PROJECT
+
+This ZIP is the Android source project, not a compiled APK.
+It contains the current website HTML from the saved PWA package, PWA manifest,
+192x192 and 512x512 web icons, Android launcher icons, and a GitHub Actions
+workflow that builds a debug APK.
+
+Build using GitHub (no Android Studio needed on your phone):
+1. Create a private GitHub repository named aftab-relax-android.
+2. Extract this ZIP. Upload the CONTENTS of the aftab-apk-project folder
+   into the repository root (the .github folder must also be uploaded).
+3. Open the repository's Actions tab. Enable Actions if GitHub asks.
+4. Select "Build Android APK" and press "Run workflow".
+5. Wait for the workflow to finish successfully.
+6. Open the completed workflow run and download the artifact
+   "Aftab-Relax-Massage-Service-APK". Extract it to get app-debug.apk.
+
+Important:
+- This debug APK is for private testing, not a Play Store release.
+- The app still needs internet for Supabase-backed booking and login.
+- Test customer booking, Founder login and Staff login after installing.
+- Do not share passwords, OTPs, or secret keys.

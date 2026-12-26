@@ -1,0 +1,14 @@
+AFTAB RELAX — PWABUILDER FIX PACKAGE
+
+Files are arranged for the ROOT of your Cloudflare Worker static site.
+Upload/replace index.html, manifest.webmanifest, sw.js, and the icons/ folder together.
+Do not upload the containing folder itself.
+
+Manifest uses the current live Worker URL and includes app identity, scope, language, orientation, and 192/512 PNG icons.
+Service worker is registered from index.html, caches the app shell, and does not intercept Supabase/API/auth requests.
+
+After deployment:
+1. Open https://throbbing-sun-adb0.mmohdaftab26.workers.dev/manifest.webmanifest and confirm JSON loads.
+2. Open /sw.js and confirm JavaScript loads.
+3. In PWABuilder, press Retest site.
+4. If the old result remains, clear site data/cache or wait for the report cache to refresh, then retest.
