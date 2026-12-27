@@ -22,7 +22,7 @@ input,select,textarea{width:100%;border:1px solid #ccd5ce;border-radius:9px;padd
 .booking-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.booking-actions .btn{min-height:42px;flex:1 1 135px}.booking-actions .field{flex:1 1 100%;margin:0}.booking-actions select{width:100%}.review-item{border:1px solid var(--line);border-radius:10px;padding:11px;margin:8px 0}.review-stars{color:#b78321;font-size:18px;letter-spacing:2px}#tabAdmin{display:none}#tabAdmin.visible{display:inline-block}</style></head>
 <body>
 <header><div class="brand">AFTAB</div><div class="sub">RELAX MASSAGE SERVICE</div><div class="founder">FOUNDER &amp; OWNER: AFTAB</div></header>
-<nav><button class="active" id="tabBook" onclick="showTab('book')">बुकिंग करें</button><button id="tabAdmin" onclick="showTab('admin')">Founder / Admin</button><button id="tabInfo" onclick="showTab('info')">जानकारी</button></nav>
+<nav><button class="active" id="tabBook" onclick="showTab('book')">बुकिंग करें</button><button id="tabInfo" onclick="showTab('info')">जानकारी</button><button id="tabAdmin" onclick="showTab('admin')">Founder / Admin</button></nav>
 <main>
 <section id="book">
 <div class="panel">
@@ -107,7 +107,7 @@ let loggedIn=false, staffSession=false, currentStaffId=null, viewDate=new Date()
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0'), dateKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const times=()=>{let a=[];for(let h=7;h<22;h++)for(let m of [0,30])a.push(`${pad(h)}:${pad(m)}`);return a};
-function showTab(t){if(t==='admin'&&!founderSession&&!staffSession)t='book';$('passwordResetPanel').classList.add('hidden');['book','admin','info'].forEach(x=>$(x).classList.toggle('hidden',x!==t));['tabBook','tabAdmin','tabInfo'].forEach((x,i)=>$(x).classList.toggle('active',['book','admin','info'][i]===t));if(t==='admin'&&founderSession)renderBookings()}
+function showTab(t){if(t==='admin'&&!founderSession&&!staffSession)t='book';$('passwordResetPanel').classList.add('hidden');['book','admin','info'].forEach(x=>$(x).classList.toggle('hidden',x!==t));[['tabBook','book'],['tabInfo','info'],['tabAdmin','admin']].forEach(([id,key])=>$(id).classList.toggle('active',key===t));if(t==='admin'&&founderSession)renderBookings()}
 function moveMonth(n){viewDate.setMonth(viewDate.getMonth()+n);refreshAvailability()}
 function isClosed(date){return closedCache.includes(date)}
 function isBlocked(date,time){return isClosed(date)||blockedCache.includes(date+'_'+time)}
