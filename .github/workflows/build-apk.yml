@@ -22,6 +22,9 @@ jobs:
           PROJECT_DIR=$(find android-project -name settings.gradle -printf '%h\n' | head -n 1)
           test -n "$PROJECT_DIR" || { echo "settings.gradle not found"; exit 1; }
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          mkdir -p "$PROJECT_DIR/app/src/main/assets"
+          cp index.html "$PROJECT_DIR/app/src/main/assets/index.html"
+          echo "Updated Android WebView asset from repository index.html"
           echo "Android project: $PROJECT_DIR"
           find "$PROJECT_DIR" -maxdepth 3 -type f | sort | head -100
 
