@@ -93,9 +93,8 @@ $('bookingForm').addEventListener('submit',async e=>{e.preventDefault();let phon
 async function loadPublicReviews(){
  const box=$('publicReviews');if(!box)return;
  box.innerHTML='<div class="empty">रेटिंग लोड हो रही हैं…</div>';
- const r=await db.from('customer_reviews').select('customer_name,rating,review_text,created_at').order('created_at',{ascending:false}).limit(1000);
- if(r.error){box.textContent='रेटिंग अभी लोड नहीं हो सकीं। कृपया बाद में कोशिश करें।';return}
- const a=r.data||[],avg=a.length?a.reduce((sum,x)=>sum+Number(x.rating||0),0)/a.length:0;
+ let a=[],offset=0;while(true){const r=await db.from('customer_reviews').select('customer_name,rating,review_text,created_at').order('created_at',{ascending:false}).range(offset,offset+999);if(r.error){box.textContent='रेटिंग अभी लोड नहीं हो सकीं। कृपया बाद में कोशिश करें।';return}const page=r.data||[];a=a.concat(page);if(page.length<1000)break;offset+=1000}
+ const avg=a.length?a.reduce((sum,x)=>sum+Number(x.rating||0),0)/a.length:0;
  $('publicReviewCount').textContent=a.length;$('publicAverageRating').textContent=a.length?avg.toFixed(1):'—';
  $('publicRatingStars').textContent=a.length?'★'.repeat(Math.round(avg))+'☆'.repeat(5-Math.round(avg)):'☆☆☆☆☆';
  box.innerHTML=a.length?a.map(x=>'<article class="booking"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+escapeHtml(x.customer_name||'ग्राहक')+'</b><span style="color:#b88727">'+('★'.repeat(Number(x.rating)||0))+('☆'.repeat(5-(Number(x.rating)||0)))+'</span></div><p>'+escapeHtml(x.review_text||'केवल रेटिंग')+'</p><div class="muted">'+(x.created_at?new Date(x.created_at).toLocaleDateString('hi-IN'):'')+'</div></article>').join(''):'<div class="empty">अभी कोई रेटिंग नहीं मिली है।</div>';
