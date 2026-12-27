@@ -55,7 +55,7 @@ jobs:
               raise SystemExit("app/build.gradle(.kts) not found")
           s = gradle.read_text()
           if "com.aftab.founder" not in s:
-              s2, n = re.subn(r"applicationId\\s*(?:=\\s*)?['\"]com\\.aftab\\.relax['\"]",
+              s2, n = re.subn(r"applicationId\s*(?:=\s*)?['\"]com\.aftab\.relax['\"]",
                               'applicationId "com.aftab.founder"', s, count=1)
               if n != 1:
                   raise SystemExit("Could not safely change applicationId for separate Founder APK")
@@ -68,8 +68,8 @@ jobs:
           strings = root/'app'/'src'/'main'/'res'/'values'/'strings.xml'
           if strings.exists():
               t = strings.read_text()
-              t = re.sub(r'(<string\\s+name="app_name"[^>]*>).*?(</string>)',
-                         r'\\1AFTAB FOUNDER\\2', t, count=1, flags=re.S)
+              t = re.sub(r'(<string\s+name="app_name"[^>]*>).*?(</string>)',
+                         r'\1AFTAB FOUNDER\2', t, count=1, flags=re.S)
               strings.write_text(t)
           PY
 
