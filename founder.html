@@ -21,8 +21,23 @@
 </div>
 <div id="ratingsView" class="hidden"><div class="panel"><h2>सभी ग्राहकों की रेटिंग</h2><p class="muted">यहाँ ग्राहक ऐप में दिखाई देने वाली सभी रेटिंग और कुल संख्या देख सकते हैं।</p><div class="grid"><div class="stat">कुल रेटिंग<b id="founderReviewCount">0</b></div><div class="stat">औसत रेटिंग<b id="founderAverageRating">—</b></div></div><div id="founderRatingStars" style="font-size:25px;color:#b88727;margin:12px 0">☆☆☆☆☆</div><div id="reviews" class="muted">रेटिंग लोड हो रही हैं…</div></div></div>
 </section></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
 <script>
+(async()=>{
+if(!window.supabase){
+ await new Promise(resolve=>{
+  const fallback=document.createElement('script');
+  fallback.src='https://unpkg.com/@supabase/supabase-js@2';
+  fallback.onload=resolve;
+  fallback.onerror=resolve;
+  document.head.appendChild(fallback);
+ });
+}
+if(!window.supabase){
+ const m=document.getElementById('loginMsg');
+ if(m)m.textContent='इंटरनेट/लाइब्रेरी लोड नहीं हुई। इंटरनेट चालू करके ऐप दोबारा खोलें।';
+ return;
+}
 const URL='https://xmehdqmjlsemxcftvlhx.supabase.co',KEY='sb_publishable_SkielLZ50-fYpfVzq3hMSA_j07fJYzF';
 const db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);
 let currentStatus='Pending',bookings=[],timer=null,alarmPlayed=false,refreshHandle=null;
@@ -33,7 +48,7 @@ function showApp(on){$('login').style.display=on?'none':'block';$('app').style.d
 async function founderCheck(){const u=await db.auth.getUser();if(u.error||!u.data.user||u.data.user.email?.toLowerCase()!=='mmohdaftab26@gmail.com')return false;const token=localStorage.getItem('aftab_founder_device_token');if(!token)return false;const a=await db.rpc('authorize_founder_device',{p_device_token:token});return !a.error&&a.data===true}
 function deviceToken(){let t=localStorage.getItem('aftab_founder_device_token');if(!t){const a=new Uint8Array(32);crypto.getRandomValues(a);t=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('aftab_founder_device_token',t)}return t}
 $('loginForm').onsubmit=async e=>{e.preventDefault();msg('loginMsg','लॉगिन हो रहा है…');const r=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(r.error){msg('loginMsg','लॉगिन नहीं हुआ: '+r.error.message);return}if(r.data.user.email?.toLowerCase()!=='mmohdaftab26@gmail.com'){await db.auth.signOut();msg('loginMsg','यह अकाउंट Founder के लिए अधिकृत नहीं है।');return}const a=await db.rpc('authorize_founder_device',{p_device_token:deviceToken()});if(a.error||a.data!==true){await db.auth.signOut();msg('loginMsg','Founder डिवाइस सत्यापन नहीं हुआ। पहले से जुड़ा Founder डिवाइस ही इस्तेमाल करें।');return}await startDashboard()};
-$('forgot').onclick=async()=>{const email=$('email').value.trim();if(!email)return msg('loginMsg','पहले Founder ईमेल भरें।');const r=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});msg('loginMsg',r.error?'Reset लिंक नहीं भेजा गया: '+r.error.message:'यदि ईमेल अकाउंट मौजूद है, तो पासवर्ड रीसेट लिंक भेज दिया गया है। अपना Inbox/Spam देखें।')};
+$('forgot').onclick=async()=>{const email=$('email').value.trim();if(!email)return msg('loginMsg','पहले Founder ईमेल भरें।');const b=$('forgot');b.disabled=true;msg('loginMsg','ईमेल पर Reset Password लिंक भेजा जा रहा है…');try{const r=await db.auth.resetPasswordForEmail(email);if(r.error){msg('loginMsg','ईमेल नहीं भेजा गया: '+r.error.message+'। इंटरनेट और Supabase ईमेल सेटिंग जाँचें।');}else{msg('loginMsg','Reset Password ईमेल भेजने की रिक्वेस्ट सफल हुई। Gmail के Inbox और Spam/Junk में “Reset Password” ईमेल देखें। लिंक खोलकर नया पासवर्ड सेट करें।');}}catch(err){msg('loginMsg','ईमेल भेजते समय समस्या हुई: '+(err?.message||'कनेक्शन जाँचें।'));}finally{b.disabled=false}};
 $('recoveryForm').onsubmit=async e=>{e.preventDefault();const p=$('newPassword').value,q=$('confirmPassword').value;if(p.length<8)return msg('recoveryMsg','पासवर्ड कम से कम 8 अक्षर का रखें।');if(p!==q)return msg('recoveryMsg','दोनों पासवर्ड एक जैसे नहीं हैं।');const r=await db.auth.updateUser({password:p});if(r.error)return msg('recoveryMsg','पासवर्ड अपडेट नहीं हुआ: '+r.error.message);msg('recoveryMsg','पासवर्ड अपडेट हो गया। अब Founder Login करें।');await db.auth.signOut();$('recovery').classList.add('hidden');showApp(false)};
 db.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){$('login').style.display='none';$('app').style.display='none';$('recovery').classList.remove('hidden')}});
 $('logout').onclick=async()=>{clearInterval(refreshHandle);await db.auth.signOut();showApp(false)};
@@ -61,4 +76,5 @@ window.startTimer=async id=>{if(timer)return alert('एक टाइमर प�
 window.extendTimer=async mins=>{if(!timer)return;const end=new Date(Math.max(Date.now(),new Date(timer.ends_at).getTime())+mins*60000);const r=await db.from('booking_timers').update({ends_at:end.toISOString(),extension_minutes:timer.extension_minutes+mins,updated_at:new Date().toISOString()}).eq('id',timer.id).select().single();if(r.error)return alert('समय नहीं बढ़ा: '+r.error.message);timer=r.data;alarmPlayed=false;renderTimer(bookings.find(x=>x.id===timer.booking_id))};
 window.completeTimer=async()=>{if(!timer||!confirm('क्या मसाज को Complete करना है?'))return;const r=await db.from('booking_timers').update({status:'completed',completed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',timer.id);if(r.error)return alert('Complete नहीं हुआ: '+r.error.message);timer=null;$('timerArea').textContent='मसाज Complete हो गया।';alarmPlayed=false};
 db.auth.getSession().then(async r=>{if(r.data.session&&await founderCheck())startDashboard()});
+})();
 </script></body></html>
