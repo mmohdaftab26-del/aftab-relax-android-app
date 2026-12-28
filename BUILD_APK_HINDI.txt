@@ -1,22 +1,25 @@
-AFTAB RELAX MASSAGE SERVICE — ANDROID APP PROJECT
+AFTAB RELAX MASSAGE SERVICE — ANDROID APP
 
-This ZIP is the Android source project, not a compiled APK.
-It contains the current website HTML from the saved PWA package, PWA manifest,
-192x192 and 512x512 web icons, Android launcher icons, and a GitHub Actions
-workflow that builds a debug APK.
+यह repository Customer और Founder के लिए अलग-अलग Android APK बनाती है।
 
-Build using GitHub (no Android Studio needed on your phone):
-1. Create a private GitHub repository named aftab-relax-android.
-2. Extract this ZIP. Upload the CONTENTS of the aftab-apk-project folder
-   into the repository root (the .github folder must also be uploaded).
-3. Open the repository's Actions tab. Enable Actions if GitHub asks.
-4. Select "Build Android APK" and press "Run workflow".
-5. Wait for the workflow to finish successfully.
-6. Open the completed workflow run and download the artifact
-   "Aftab-Relax-Massage-Service-APK". Extract it to get app-debug.apk.
+मुख्य फाइलें:
+- index.html: Customer app
+- founder.html: Private Founder app
+- manifest.webmanifest: App की PWA पहचान/metadata
+- .github/workflows/build-apk.yml: दोनों APK बनाने की GitHub Actions workflow
+- Aftab_Relax_Massage_Service_ANDROID_APP_PROJECT(1).zip: Android Gradle project source
 
-Important:
-- This debug APK is for private testing, not a Play Store release.
-- The app still needs internet for Supabase-backed booking and login.
-- Test customer booking, Founder login and Staff login after installing.
-- Do not share passwords, OTPs, or secret keys.
+APK बनाने के लिए:
+1. GitHub repository खोलें।
+2. Actions टैब में "Build Aftab Customer and Founder APKs" workflow खोलें।
+3. Run workflow दबाएँ या main branch में बदलाव push करें।
+4. Workflow सफल होने पर "Aftab-Two-Android-APKs" artifact डाउनलोड करें।
+5. ZIP खोलकर Customer और Founder APK अलग-अलग इंस्टॉल करें।
+
+महत्वपूर्ण:
+- ये debug APK हैं, Play Store release-signed APK नहीं।
+- Booking और Founder login के लिए internet तथा Supabase connection जरूरी है।
+- Customer और Founder apps अलग रखें।
+- Customer app में password recovery नहीं है; Founder app में email recovery है।
+- केवल COD payment flow रखें।
+- किसी password, recovery link या secret key को सार्वजनिक न करें।
