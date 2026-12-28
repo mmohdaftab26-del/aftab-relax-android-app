@@ -1,9 +1,0 @@
-{
-  "name": "Aftab Relax Massage Service",
-  "short_name": "Aftab Relax",
-  "start_url": "./",
-  "display": "standalone",
-  "background_color": "#f6f2e9",
-  "theme_color": "#173b35",
-  "description": "Online booking, staff assignment, offers and founder dashboard"
-}
