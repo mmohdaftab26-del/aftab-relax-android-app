@@ -25,6 +25,18 @@ jobs:
           mkdir -p "$PROJECT_DIR/app/src/main/assets"
           cp index.html "$PROJECT_DIR/app/src/main/assets/index.html"
 
+      - name: Package complete Android source ZIP
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          zip -qr Aftab-Relax-Android-Project.zip android-project index.html founder.html .github/workflows/build-apk.yml
+
+      - name: Upload Android source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aftab-Android-Project-Source
+          path: Aftab-Relax-Android-Project.zip
+          if-no-files-found: error
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
