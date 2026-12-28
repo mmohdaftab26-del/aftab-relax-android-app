@@ -81,7 +81,8 @@ async function refreshAvailability(){
  }catch(e){$('bookingResult').textContent='कैलेंडर डेटा लोड नहीं हुआ। कृपया इंटरनेट और Supabase सेटिंग जाँचें।';console.error(e);renderCalendar()}
 }
 function updatePhoneDestination(){let p=$('phone')?.value.trim()||'',el=$('phoneDestination');if(!el)return;if(/^[0-9]{10}$/.test(p)){el.textContent='बुकिंग में संपर्क नंबर के रूप में यही नंबर जाएगा: +91 '+p+'। अभी इस नंबर पर SMS/WhatsApp अपने-आप नहीं भेजा जाता।';}else{el.textContent='अपना 10 अंकों का नंबर डालें। बुकिंग में यही आपका संपर्क नंबर रहेगा।';}}
-function updateServicePrice(){const full=$('service').value==='Full Body Massage';$('servicePriceBox').style.display=full?'block':'none';}\n$('service')?.addEventListener('change',updateServicePrice);\n$('phone')?.addEventListener('input',updatePhoneDestination);
+function updateServicePrice(){const full=$('service').value==='Full Body Massage';$('servicePriceBox').style.display=full?'block':'none';}
+$('service')?.addEventListener('change',updateServicePrice);\n$('phone')?.addEventListener('input',updatePhoneDestination);
 function renderCalendar(){
  const y=viewDate.getFullYear(),m=viewDate.getMonth();$('monthLabel').textContent=new Intl.DateTimeFormat('hi-IN',{month:'long',year:'numeric'}).format(viewDate);
  const cal=$('calendar');cal.innerHTML='';['रवि','सोम','मंगल','बुध','गुरु','शुक्र','शनि'].forEach(x=>{let d=document.createElement('div');d.className='weekday';d.textContent=x;cal.append(d)});
