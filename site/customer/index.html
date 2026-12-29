@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+
+<html lang="hi">
+<head>
+<meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="#173b35" name="theme-color"/>
+<meta content="Aftab Relax Massage Service - Online booking" name="description"/><title>Aftab Relax Massage Service</title>
+<link href="manifest.webmanifest" rel="manifest"/>
+<style>
+:root{--g:#173b35;--gold:#d8b36b;--bg:#f6f2e9;--ink:#1d2925;--muted:#68746e;--line:#e3e6df}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+header{background:linear-gradient(135deg,#102b27,#245449);color:#fff;padding:24px 16px;text-align:center}.brand{color:var(--gold);font:700 28px Georgia;letter-spacing:3px}.sub{font-size:11px;letter-spacing:2px}.founder{font-size:12px;color:#e8d7b4;margin-top:10px}
+nav{display:flex;gap:7px;justify-content:center;padding:10px;background:white;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0001}button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 13px;font-weight:650}nav button{background:#edf1ed;color:var(--g)}nav button.active,.primary{background:var(--g);color:white}
+main{max-width:760px;margin:auto;padding:14px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 4px 16px #173b3508}
+h1{font-size:21px;margin:2px 0 8px}h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px;line-height:1.5}.field{margin:10px 0}.field label{display:block;font-size:13px;font-weight:650;margin-bottom:5px}
+input,select,textarea{width:100%;border:1px solid #ccd5ce;border-radius:9px;padding:11px;font:inherit;background:white;color:var(--ink)}textarea{min-height:65px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{margin:4px 4px 4px 0}.full{width:100%;margin-top:10px}.soft{background:#edf1ed;color:var(--g)}.danger{background:#f9e8e5;color:#8d3027}.gold{background:var(--gold);color:#17251f}
+.hidden{display:none!important}.pill{display:inline-block;padding:4px 9px;border-radius:30px;font-size:11px;font-weight:700;background:#edf1ed}.pending{background:#fff2d8;color:#7b5410}.accepted{background:#e1f3e8;color:#17613a}.rejected{background:#fbe7e5;color:#923a31}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.weekday{text-align:center;color:var(--muted);font-size:11px;padding:5px 0}.day{padding:9px 2px;border-radius:9px;background:#e1f3e8;color:#17613a;min-height:40px}.day.partial{background:#fff0c9;color:#805900}.day.closed{background:#fbe3e1;color:#9a3028}.day.selected{outline:2px solid var(--g);outline-offset:1px}.day:disabled{opacity:.5;cursor:not-allowed}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:10px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+.booking{border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0}.filterrow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.filterrow .active{background:var(--g);color:#fff}.genderstats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.genderstat{background:#f4f7f4;border-radius:10px;padding:10px}.genderstat b{display:block;font-size:22px}.booking strong{display:block}.empty{text-align:center;padding:20px;color:var(--muted)}footer{text-align:center;padding:18px;color:var(--muted);font-size:12px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}nav button{font-size:12px;padding:9px}.day{min-height:36px;padding:8px 1px}}
+</style></head>
+<body>
+<header><div class="brand">AFTAB</div><div class="sub">RELAX MASSAGE SERVICE</div><div class="founder">FOUNDER &amp; OWNER: AFTAB</div></header>
+<nav><button class="active" id="tabBook" onclick="showTab('book')">बुकिंग करें</button><button id="tabStatus" onclick="showTab('status')">बुकिंग स्टेटस</button><button id="tabRatings" onclick="showTab('ratings')">रेटिंग</button><button id="tabCustomers" onclick="showTab('customers')">हमारे ग्राहक</button><button id="tabInfo" onclick="showTab('info')">जानकारी</button></nav>
+<main>
+<section class="panel" id="founderNoticePanel" style="border:1px solid #d8c9a8;background:#fffaf0;margin-bottom:14px"><h2>Founder ने लिखा है</h2><p id="founderNoticeText" style="white-space:pre-wrap;margin:0">Founder का संदेश लोड हो रहा है…</p></section>
+<section id="book">
+<div class="panel">
+<h1>अपनी बुकिंग करें</h1><p class="muted">कैलेंडर में तारीख चुनें। हरा = समय उपलब्ध, पीला = कुछ समय बुक, लाल = पूरा दिन बंद/भरा हुआ।</p>
+<div class="calendar-head"><button class="soft" onclick="moveMonth(-1)">‹ पिछला</button><b id="monthLabel"></b><button class="soft" onclick="moveMonth(1)">अगला ›</button></div>
+<div class="calendar" id="calendar"></div>
+<div class="legend"><span><i class="dot" style="background:#55a875"></i>उपलब्ध</span><span><i class="dot" style="background:#e6b84d"></i>कुछ समय बुक</span><span><i class="dot" style="background:#d96c62"></i>बंद / पूरा बुक</span></div>
+<div class="field"><label>चुनी हुई तारीख</label><input id="chosenDate" placeholder="कैलेंडर से तारीख चुनें" readonly=""/></div>
+<form id="bookingForm">
+<div class="grid"><div class="field"><label>आपका नाम *</label><input id="customer" maxlength="70" placeholder="पूरा नाम" required=""/></div><div class="field"><label>मोबाइल नंबर *</label><input id="phone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10 अंकों का नंबर" required=""/><div class="muted" id="phoneDestination" aria-live="polite">अपना 10 अंकों का नंबर डालें। बुकिंग में यही आपका संपर्क नंबर रहेगा।</div><label class="muted" style="display:flex;gap:8px;align-items:flex-start;margin-top:7px"><input id="phoneConfirm" type="checkbox" style="width:auto;margin-top:3px" required/> हाँ, यह मेरा सही मोबाइल नंबर है और इसी नंबर पर मुझसे संपर्क किया जा सकता है।</label></div></div>
+<div class="grid"><div class="field"><label>आपका Gender / लिंग *</label><select id="gender" required=""><option value="">चुनें</option><option value="Male">Male / पुरुष</option><option value="Female">Female / महिला</option></select></div><div class="field"><label>सर्विस *</label><select id="service" required=""><option value="">चुनें</option><option>Relax Massage</option><option>Full Body Massage</option><option>Head &amp; Shoulder Massage</option><option>Back Massage</option><option>Other / पूछताछ</option></select></div><div class="field" id="servicePriceBox" style="display:none"><label>सेवा की कीमत</label><div id="servicePrice" style="padding:11px;border:1px solid #d8b36b;border-radius:9px;background:#fffaf0;font-weight:750">₹500</div><div class="muted">भुगतान सेवा के बाद नकद (COD) होगा।</div></div><div class="field"><label>समय चुनें (24 घंटे)</label><select id="time" required=""><option value="">पहले तारीख चुनें</option></select></div></div>
+<div class="field"><label>पता / एरिया</label><input id="address" maxlength="150" placeholder="अपना एरिया या पता"/></div>
+<div class="field"><label>भुगतान का तरीका</label><input value="Cash on Delivery / सेवा के बाद नकद" readonly/></div><div class="field"><label>अतिरिक्त जानकारी</label><textarea id="note" maxlength="500" placeholder="वैकल्पिक"></textarea></div>
+<button class="primary full" type="submit">बुकिंग अनुरोध भेजें</button>
+</form><div class="muted" id="bookingResult" role="status"></div>
+<div class="panel" id="servicePromisePanel" style="margin-top:14px;border:1px solid #d8c9a8;background:#fffaf0">
+<h2>हमारी सेवा के बारे में साफ जानकारी</h2>
+<p>मेरे पास मसाज की कोई औपचारिक डिग्री या मेडिकल डिग्री नहीं है। मुझे मसाज का व्यावहारिक ज्ञान और अनुभव है, और मैं अपनी जानकारी व अनुभव के आधार पर सेवा देता हूँ। आप चाहें तो पहले एक बार मसाज सेवा लेकर अनुभव देख सकते हैं।</p>
+<p class="muted">यह मसाज सेवा है, मेडिकल इलाज या फिजियोथेरेपी का विकल्प नहीं।</p>
+</div>
+<div class="panel"><button class="gold full" onclick="shareApp()">ऐप का लिंक WhatsApp से शेयर करें</button><p class="muted">यह बटन केवल ऐप का लिंक शेयर करता है। इसमें कोई WhatsApp नंबर या चैट बटन नहीं है।</p></div>
+</section>
+<section class="hidden" id="ratings"><div class="panel"><h1>ग्राहकों की रेटिंग</h1><p class="muted">सभी ग्राहकों द्वारा दी गई रेटिंग यहाँ सार्वजनिक रूप से दिखाई जाती हैं।</p><div class="grid"><div class="genderstat"><b id="publicReviewCount">0</b><span class="muted">कुल रेटिंग</span></div><div class="genderstat"><b id="publicAverageRating">—</b><span class="muted">औसत रेटिंग / 5</span></div></div><div id="publicRatingStars" style="font-size:25px;color:#b88727;margin:12px 0">☆☆☆☆☆</div><form id="ratingForm" class="booking"><h2>अपनी रेटिंग दें</h2><p class="muted">केवल पूरी हुई और Founder द्वारा भुगतान प्राप्त घोषित की गई बुकिंग पर रेटिंग दी जा सकती है।</p><div class="field"><label>Booking ID</label><input id="reviewBookingId" placeholder="AFT-2026-000001" required maxlength="30"></div><div class="field"><label>बुकिंग वाला मोबाइल नंबर</label><input id="reviewPhone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required placeholder="वही 10 अंकों का नंबर"></div><div class="field"><label for="ratingValue">रेटिंग</label><select id="ratingValue" required><option value="">रेटिंग चुनें</option><option value="1">1 ★</option><option value="2">2 ★★</option><option value="3">3 ★★★</option><option value="4">4 ★★★★</option><option value="5">5 ★★★★★</option></select></div><div class="field"><label>अपनी टिप्पणी (वैकल्पिक)</label><textarea id="reviewComment" maxlength="700" placeholder="अपना अनुभव लिखें…"></textarea></div><button class="primary full" type="submit">रेटिंग जमा करें</button><p class="muted" id="ratingSubmitMsg" role="status"></p></form><div id="publicReviews"><div class="empty">रेटिंग लोड हो रही हैं…</div></div></div></section>
+<section class="hidden" id="customers"><div class="panel"><h1>हमारे ग्राहक</h1><p class="muted">ग्राहकों के नाम और उनकी कुल बुकिंग की संख्या। निजी मोबाइल नंबर और पता यहाँ नहीं दिखते।</p><div class="grid"><div class="genderstat"><b id="publicTotalBookings">0</b><span class="muted">कुल बुकिंग</span></div><div class="genderstat"><b id="publicTotalCustomers">0</b><span class="muted">कुल ग्राहक</span></div></div><div id="publicCustomerCounts"><div class="empty">जानकारी लोड हो रही है…</div></div></div></section><section class="hidden" id="status"><div class="panel" id="customerBookingLookup"><h1>अपनी बुकिंग का स्टेटस देखें</h1><p class="muted">बुकिंग ID और बुकिंग में दिया हुआ वही 10 अंकों का मोबाइल नंबर डालें। आपकी बुकिंग Pending, Accepted या Cancelled में से जिस स्थिति में होगी, वह यहाँ दिखेगी।</p><div class="filterrow"><span class="pill pending">Pending — पुष्टि बाकी</span><span class="pill accepted">Accepted — स्वीकार</span><span class="pill rejected">Cancelled — रद्द</span></div><form id="customerStatusForm"><div class="field"><label>आपकी Booking ID</label><input id="lookupBookingId" placeholder="जैसे AFT-2026-000001" required/></div><div class="field"><label>बुकिंग वाला मोबाइल नंबर</label><input id="lookupPhone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="वही 10 अंकों का नंबर" required/></div><button class="primary full" type="submit">मेरा स्टेटस देखें</button></form><div id="customerStatusResult" class="muted" role="status"></div></div></section>
+<section class="hidden" id="info"><div class="panel"><h1>Aftab Relax Massage Service</h1><p><b>Founder &amp; Owner:</b> Aftab</p><p>ईमेल: <a href="mailto:mmohdaftab26@gmail.com">mmohdaftab26@gmail.com</a></p></div></section>
+<div class="panel muted" style="margin:12px">SMS/push और WhatsApp auto confirmation के लिए अलग provider/API credentials व शुल्क लग सकते हैं। यह package किसी भी private recovery phone को public screen पर नहीं दिखाता।</div></main><footer>© <span id="year"></span> Aftab Relax Massage Service</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2';"></script>
+
+<script>
+// Public browser key only. Never put a Supabase secret/service_role key in this file.
+const SUPABASE_URL='https://xmehdqmjlsemxcftvlhx.supabase.co';
+const SUPABASE_KEY='sb_publishable_SkielLZ50-fYpfVzq3hMSA_j07fJYzF';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const CUSTOMER_APP_VERSION='1.0.0';
+async function checkCustomerAppUpdate(){
+ try{
+  const r=await db.from('customer_app_updates').select('version,notes,is_required,published_at').eq('is_published',true).order('published_at',{ascending:false}).limit(1).maybeSingle();
+  if(r.error||!r.data)return;
+  const u=r.data;
+  if(u.version===CUSTOMER_APP_VERSION||localStorage.getItem('aftab_update_dismissed')===u.version)return;
+  const panel=document.createElement('section');panel.className='panel';
+  panel.style.cssText='position:fixed;z-index:9999;left:12px;right:12px;bottom:12px;max-width:600px;margin:auto;border:2px solid #d8b36b;box-shadow:0 8px 35px #0004;background:#fff';
+  panel.innerHTML='<h2>📲 नया ऐप अपडेट उपलब्ध है</h2><p><b>Version '+escapeHtml(u.version)+'</b></p><p>'+escapeHtml(u.notes||'नया अपडेट उपलब्ध है।')+'</p><p class="muted">यह अपडेट ऑनलाइन उपलब्ध है। APK डाउनलोड करने की जरूरत नहीं है।</p><div class="actions"><button class="primary" id="applyCustomerUpdate">नया अपडेट खोलें</button>'+(u.is_required?'':'<button class="soft" id="laterCustomerUpdate">बाद में</button>')+'</div>';
+  document.body.append(panel);
+  panel.querySelector('#applyCustomerUpdate').onclick=()=>{localStorage.setItem('aftab_customer_app_version',u.version);window.location.reload()};
+  panel.querySelector('#laterCustomerUpdate')?.addEventListener('click',()=>{localStorage.setItem('aftab_update_dismissed',u.version);panel.remove()});
+ }catch(e){console.warn('Update check unavailable',e)}
+}
+checkCustomerAppUpdate();
+let viewDate=new Date(), selectedDate='', closedCache=[], blockedCache=[], availabilityCache=[];
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0'), dateKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const times=()=>{let a=[];for(let h=7;h<22;h++)a.push(`${pad(h)}:00`);return a};
+function showTab(t){if(!['book','status','ratings','customers','info'].includes(t))t='book';['book','status','ratings','customers','info'].forEach(x=>$(x).classList.toggle('hidden',x!==t));[['tabBook','book'],['tabStatus','status'],['tabRatings','ratings'],['tabCustomers','customers'],['tabInfo','info']].forEach(([id,key])=>$(id).classList.toggle('active',key===t));if(t==='ratings')loadPublicReviews();if(t==='customers')loadPublicCustomerCounts()}
+function moveMonth(n){viewDate.setMonth(viewDate.getMonth()+n);refreshAvailability()}
+function isClosed(date){return closedCache.includes(date)}
+function isBlocked(date,time){if(isClosed(date))return true;const [h,m]=time.split(':').map(Number),mins=h*60+m;return blockedCache.some(v=>{if(!v.startsWith(date+'_'))return false;const [bh,bm]=v.slice(11).split(':').map(Number),start=bh*60+bm;return mins>=start&&mins<start+60})}
+function isTaken(date,time){return availabilityCache.some(x=>x.service_date===date && x.start_time===time+':00') || availabilityCache.some(x=>x.service_date===date && x.start_time===time)}
+function busy(date,time){let [h,m]=time.split(':').map(Number), mins=h*60+m;return availabilityCache.some(x=>{if(x.service_date!==date)return false;let [bh,bm]=String(x.start_time).slice(0,5).split(':').map(Number);let b=bh*60+bm;return mins>=b&&mins<b+60}) || isBlocked(date,time)}
+async function refreshAvailability(){
+ const y=viewDate.getFullYear(),m=viewDate.getMonth(),first=`${y}-${pad(m+1)}-01`,last=`${y}-${pad(m+1)}-${pad(new Date(y,m+1,0).getDate())}`;
+ try{
+  const [c,b,a]=await Promise.all([
+   db.from('closed_dates').select('service_date').gte('service_date',first).lte('service_date',last),
+   db.from('blocked_slots').select('service_date,slot_time').gte('service_date',first).lte('service_date',last),
+   db.rpc('get_public_availability',{p_start_date:first,p_end_date:last})
+  ]);
+  if(c.error)throw c.error;if(b.error)throw b.error;if(a.error)throw a.error;
+  closedCache=c.data.map(x=>x.service_date);blockedCache=b.data.map(x=>x.service_date+'_'+String(x.slot_time).slice(0,5));availabilityCache=a.data||[];
+  renderCalendar();if(selectedDate)fillTimes();
+ }catch(e){$('bookingResult').textContent='कैलेंडर डेटा लोड नहीं हुआ। कृपया इंटरनेट और Supabase सेटिंग जाँचें।';console.error(e);renderCalendar()}
+}
+function updatePhoneDestination(){let p=$('phone')?.value.trim()||'',el=$('phoneDestination');if(!el)return;if(/^[0-9]{10}$/.test(p)){el.textContent='बुकिंग में संपर्क नंबर के रूप में यही नंबर जाएगा: +91 '+p+'। अभी इस नंबर पर SMS/WhatsApp अपने-आप नहीं भेजा जाता।';}else{el.textContent='अपना 10 अंकों का नंबर डालें। बुकिंग में यही आपका संपर्क नंबर रहेगा।';}}
+function updateServicePrice(){const full=$('service').value==='Full Body Massage';$('servicePriceBox').style.display=full?'block':'none';}
+$('service')?.addEventListener('change',updateServicePrice);
+$('phone')?.addEventListener('input',updatePhoneDestination);
+function renderCalendar(){
+ const y=viewDate.getFullYear(),m=viewDate.getMonth();$('monthLabel').textContent=new Intl.DateTimeFormat('hi-IN',{month:'long',year:'numeric'}).format(viewDate);
+ const cal=$('calendar');cal.innerHTML='';['रवि','सोम','मंगल','बुध','गुरु','शुक्र','शनि'].forEach(x=>{let d=document.createElement('div');d.className='weekday';d.textContent=x;cal.append(d)});
+ for(let i=0;i<new Date(y,m,1).getDay();i++)cal.append(document.createElement('div'));
+ for(let day=1;day<=new Date(y,m+1,0).getDate();day++){let date=`${y}-${pad(m+1)}-${pad(day)}`,busyCount=times().filter(t=>busy(date,t)).length,full=isClosed(date)||busyCount>=times().length,partial=busyCount>0&&!full;
+  let b=document.createElement('button');b.className='day'+(full?' closed':partial?' partial':'')+(selectedDate===date?' selected':'');b.textContent=day;b.disabled=date<dateKey(new Date())||full;b.title=full?'बंद / पूरा बुक':partial?'कुछ समय बुक':'समय उपलब्ध';b.onclick=()=>selectDate(date);cal.append(b)}
+}
+function selectDate(date){selectedDate=date;$('chosenDate').value=date;fillTimes();renderCalendar()}
+function fillTimes(){let sel=$('time');sel.innerHTML='<option value="">समय चुनें</option>';if(!selectedDate)return;times().forEach(t=>{if(!busy(selectedDate,t)){let o=document.createElement('option');o.value=t;o.textContent=t+' बजे (1 घंटा)';sel.append(o)}});if(sel.options.length===1)sel.innerHTML='<option value="">इस तारीख पर समय उपलब्ध नहीं</option>';}
+$('bookingForm').addEventListener('submit',async e=>{e.preventDefault();let phone=$('phone').value.trim(),date=selectedDate,time=$('time').value,rawGender=String($('gender').value||'').trim(),gender=rawGender.toLowerCase()==='male'?'Male':rawGender.toLowerCase()==='female'?'Female':'';if(!/^[0-9]{10}$/.test(phone))return $('bookingResult').textContent='कृपया 10 अंकों का सही मोबाइल नंबर डालें।';if(!gender)return $('bookingResult').textContent='कृपया Gender में Male या Female चुनें।';if(!$('service').value)return $('bookingResult').textContent='कृपया सर्विस चुनें।';if(!date||!time)return $('bookingResult').textContent='कृपया कैलेंडर से तारीख और समय चुनें।';if(busy(date,time))return $('bookingResult').textContent='यह समय अभी उपलब्ध नहीं है। दूसरा समय चुनें।';let payload={p_customer_name:$('customer').value.trim(),p_phone:phone,p_gender:gender,p_service:$('service').value,p_service_date:date,p_start_time:time+':00',p_address:$('address').value.trim()||null,p_customer_location:null,p_note:$('note').value.trim()||null,p_discount_code:null};$('bookingResult').textContent='बुकिंग भेजी जा रही है…';let {data:bookingId,error}=await db.rpc('request_booking',payload);if(error){$('bookingResult').textContent='बुकिंग नहीं हुई: '+error.message;return}const ref=await db.rpc('get_booking_reference',{p_booking_id:bookingId,p_phone:phone});if(ref.error||!ref.data){$('bookingResult').textContent='बुकिंग सेव हुई है, लेकिन Booking ID प्राप्त नहीं हुई। कृपया मोबाइल नंबर और तारीख के साथ Founder से संपर्क करें।';return}const publicBookingId=ref.data;$('bookingResult').innerHTML='<span class="pill pending">बुकिंग अनुरोध भेज दिया गया है — अभी Pending है।</span><p><b>आपकी यूनिक Booking ID:</b> '+escapeHtml(publicBookingId)+' · भुगतान तरीका: Cash on Delivery · Founder आपकी पुष्टि करेंगे।</p><p>यह ID अपने पास रखें। नीचे बुकिंग स्टेटस में पूरी जानकारी देखें।</p>';$('lookupBookingId').value=publicBookingId;$('lookupPhone').value=phone;$('bookingForm').reset();selectedDate='';$('chosenDate').value='';await refreshAvailability();showTab('status');$('customerStatusResult').textContent='आपकी बुकिंग Pending है। विवरण लोड हो रहा है…';$('customerStatusForm').requestSubmit()});
+async function loadPublicReviews(){
+ const box=$('publicReviews');if(!box)return;box.innerHTML='<div class="empty">रेटिंग लोड हो रही हैं…</div>';
+ const r=await db.from('customer_reviews').select('customer_name,booking_id,booking_code,rating,review_text,created_at').order('created_at',{ascending:false}).limit(500);
+ if(r.error){box.textContent='रेटिंग अभी लोड नहीं हो सकीं।';return}
+ const a=r.data||[],avg=a.length?a.reduce((sum,x)=>sum+Number(x.rating||0),0)/a.length:0;
+ $('publicReviewCount').textContent=a.length;$('publicAverageRating').textContent=a.length?avg.toFixed(1):'—';
+ $('publicRatingStars').textContent=a.length?'★'.repeat(Math.round(avg))+'☆'.repeat(5-Math.round(avg)):'☆☆☆☆☆';
+ box.innerHTML=a.length?a.map(x=>'<article class="booking"><b>'+escapeHtml(x.customer_name||'ग्राहक')+'</b><div style="font-size:22px;color:#b88727">'+('★'.repeat(Number(x.rating)||0))+('☆'.repeat(5-(Number(x.rating)||0)))+'</div><div class="muted">Booking ID: '+escapeHtml(x.booking_code||'—')+'</div><p>'+escapeHtml(x.review_text||'कोई टिप्पणी नहीं')+'</p></article>').join(''):'<div class="empty">अभी कोई रेटिंग नहीं मिली है।</div>';
+}
+async function loadPublicCustomerCounts(){
+ const box=$('publicCustomerCounts');if(!box)return;box.innerHTML='<div class="empty">जानकारी लोड हो रही है…</div>';
+ const r=await db.rpc('get_public_customer_booking_counts');if(r.error){box.textContent='ग्राहक सूची अभी लोड नहीं हो सकी।';return}
+ const a=r.data||[];$('publicTotalBookings').textContent=a[0]?.total_bookings??0;$('publicTotalCustomers').textContent=a[0]?.total_customers??0;
+ box.innerHTML=a.length?a.map(x=>'<article class="booking" style="display:flex;justify-content:space-between;gap:10px"><b>'+escapeHtml(x.customer_name)+'</b><span class="pill">'+Number(x.booking_count)+' बुकिंग</span></article>').join(''):'<div class="empty">अभी कोई ग्राहक बुकिंग नहीं है।</div>';
+}
+$('ratingForm')?.addEventListener('submit',async e=>{e.preventDefault();const code=$('reviewBookingId').value.trim(),phone=$('reviewPhone').value.trim(),rating=Number($('ratingValue').value),comment=$('reviewComment').value.trim();if(!/^AFT-\d{4}-\d{6}$/i.test(code)||!/^[0-9]{10}$/.test(phone)){$('ratingSubmitMsg').textContent='सही Booking ID और 10 अंकों का बुकिंग मोबाइल नंबर डालें।';return}if(!Number.isInteger(rating)||rating<1||rating>5){$('ratingSubmitMsg').textContent='1 से 5 तक रेटिंग चुनें।';return}$('ratingSubmitMsg').textContent='जाँच और रेटिंग जमा हो रही है…';const r=await db.rpc('submit_customer_review',{p_booking_code:code,p_phone:phone,p_rating:rating,p_review_text:comment});if(r.error){$('ratingSubmitMsg').textContent=r.error.message||'रेटिंग जमा नहीं हुई।';return}$('ratingForm').reset();$('ratingSubmitMsg').textContent='धन्यवाद! आपकी रेटिंग जमा हो गई।';await loadPublicReviews()});
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('customerStatusForm')?.addEventListener('submit',async e=>{e.preventDefault();let entered=$('lookupBookingId').value.trim(),phone=$('lookupPhone').value.trim();if(!/^AFT-\d{4}-\d{6}$/.test(entered)||!/^[0-9]{10}$/.test(phone))return $('customerStatusResult').textContent='सही AFT Booking ID और 10 अंकों का मोबाइल नंबर डालें।';$('customerStatusResult').textContent='स्टेटस देखा जा रहा है…';let r=await db.rpc('get_customer_booking_status',{p_booking_code:entered,p_phone:phone});if(r.error||!r.data?.length){$('customerStatusResult').textContent='इस Booking ID और मोबाइल नंबर का रिकॉर्ड नहीं मिला।';return}let x=r.data[0],label=x.status==='Accepted'?'Accepted — स्वीकार':x.status==='Rejected'?'Cancelled — रद्द':x.status==='Completed'?'Service Successful — सेवा पूरी':'Pending — पुष्टि बाकी',color=x.status==='Accepted'||x.status==='Completed'?'#16834a':x.status==='Rejected'?'#c0392b':'#9a6b13';$('customerStatusResult').innerHTML='<p style="color:'+color+';font-weight:700">आपकी बुकिंग: '+label+'</p><p>'+escapeHtml(x.service)+' · '+escapeHtml(x.service_date)+' · '+String(x.start_time).slice(0,5)+' से एक घंटा</p>'+(x.status==='Completed'?'<p>Founder ने सेवा पूरी और भुगतान प्राप्त होने की पुष्टि कर दी है। अब आप रेटिंग दे सकते हैं।</p><button class="primary" type="button" onclick="showTab(\'ratings\');document.getElementById(\'reviewBookingId\').value=\''+escapeHtml(x.booking_code)+'\';document.getElementById(\'reviewPhone\').value=\''+escapeHtml(phone)+'\'">इस बुकिंग की रेटिंग दें</button>':'')+((x.status==='Accepted'||x.status==='Completed')&&x.founder_contact?'<p>Founder का साझा संपर्क नंबर: <a href="tel:'+escapeHtml(x.founder_contact)+'"><b>'+escapeHtml(x.founder_contact)+'</b></a></p>':'')});
+async function loadFounderNotice(){const box=$('founderNoticePanel'),txt=$('founderNoticeText');if(!box||!txt)return;const r=await db.from('founder_customer_notice').select('message,updated_at').eq('id',1).maybeSingle();if(r.error){txt.textContent='Founder का संदेश अभी उपलब्ध नहीं है।';return}const m=String(r.data?.message||'').trim();if(m){txt.textContent=m;box.classList.remove('hidden')}else{box.classList.add('hidden')}}
+async function shareApp(){let url=location.href;if(!url.startsWith('http'))return alert('पहले ऐप को ऑनलाइन लिंक पर होस्ट करना होगा।');if(navigator.share){try{await navigator.share({title:'Aftab Relax Massage Service',text:'ऐप खोलें और बुकिंग करें:',url})}catch(e){}}else{await navigator.clipboard.writeText(url);alert('ऐप लिंक कॉपी हो गया। WhatsApp में पेस्ट करके भेज दें।')}}
+$('year').textContent=new Date().getFullYear();refreshAvailability();loadFounderNotice();setInterval(loadFounderNotice,15000);
+</script></body></html>
