@@ -28,6 +28,16 @@ jobs:
           cp index.html "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q "अपनी बुकिंग करें" "$PROJECT_DIR/app/src/main/assets/index.html"
           grep -q "Founder Login" founder.html
+          python3 - "$PROJECT_DIR" "https://mmohdaftab26-del.github.io/aftab-relax-android-app/customer/" <<'PY'
+          import pathlib,sys
+          root=pathlib.Path(sys.argv[1]); url=sys.argv[2]
+          files=list(root.rglob("MainActivity.java"))
+          if len(files)!=1: raise SystemExit(f"Expected one MainActivity.java, found {len(files)}")
+          p=files[0]; s=p.read_text()
+          old='web.loadUrl("file:///android_asset/index.html");'
+          if old not in s: raise SystemExit("Expected local WebView URL not found")
+          p.write_text(s.replace(old, f'web.loadUrl("{url}");', 1))
+          PY
 
       - name: Package complete Android source ZIP
         run: |
@@ -89,6 +99,17 @@ jobs:
               t = re.sub(r'(<string\s+name="app_name"[^>]*>).*?(</string>)',
                          r'\1AFTAB FOUNDER\2', t, count=1, flags=re.S)
               strings.write_text(t)
+          PY
+          python3 - "$PROJECT_DIR" "https://mmohdaftab26-del.github.io/aftab-relax-android-app/founder/" <<'PY'
+          import pathlib,sys
+          root=pathlib.Path(sys.argv[1]); url=sys.argv[2]
+          files=list(root.rglob("MainActivity.java"))
+          if len(files)!=1: raise SystemExit(f"Expected one MainActivity.java, found {len(files)}")
+          p=files[0]; s=p.read_text()
+          import re
+          s2,n=re.subn(r'web\\.loadUrl\\("https://mmohdaftab26-del\\.github\\.io/aftab-relax-android-app/customer/"\\);',f'web.loadUrl("{url}");',s,count=1)
+          if n!=1: raise SystemExit("Could not switch Founder WebView to its private login page")
+          p.write_text(s2)
           PY
 
       - name: Build Founder APK
