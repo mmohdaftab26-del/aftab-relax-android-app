@@ -15,8 +15,10 @@ jobs:
 
       - name: Extract Android project
         run: |
-          ZIP=$(find . -maxdepth 2 -iname "*ANDROID_APP_PROJECT*.zip" | head -n 1)
-          test -n "$ZIP" || { echo "Android project ZIP not found"; exit 1; }
+          ZIP="Aftab_Relax_Massage_Service_ANDROID_APP_PROJECT(1).zip"
+          test -f "$ZIP" || { echo "Expected Android project ZIP not found: $ZIP"; exit 1; }
+          test -s index.html || { echo "Customer page index.html is missing"; exit 1; }
+          test -s founder.html || { echo "Private Founder page founder.html is missing"; exit 1; }
           mkdir -p android-project
           unzip -q "$ZIP" -d android-project
           PROJECT_DIR=$(find android-project -name settings.gradle -printf '%h\n' | head -n 1)
@@ -24,6 +26,8 @@ jobs:
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           mkdir -p "$PROJECT_DIR/app/src/main/assets"
           cp index.html "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q "अपनी बुकिंग करें" "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q "Founder Login" founder.html
 
       - name: Package complete Android source ZIP
         run: |
@@ -58,6 +62,8 @@ jobs:
       - name: Prepare Founder app package
         run: |
           cp founder.html "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q "Founder Login" "$PROJECT_DIR/app/src/main/assets/index.html"
+          grep -q "PRIVATE ADMIN ACCESS" "$PROJECT_DIR/app/src/main/assets/index.html"
           python3 - "$PROJECT_DIR" <<'PY'
           import pathlib, re, sys
           root = pathlib.Path(sys.argv[1])
