@@ -59,9 +59,20 @@ const SUPABASE_KEY='sb_publishable_SkielLZ50-fYpfVzq3hMSA_j07fJYzF';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 const CUSTOMER_APP_VERSION='1.0.0';
-async function checkCustomerAppUpdate(){try{const r=await db.from('customer_app_updates').select('version,notes,apk_url,is_required,published_at').eq('is_published',true).order('published_at',{ascending:false}).limit(1).maybeSingle();if(r.error||!r.data)return;const u=r.data;if(u.version===CUSTOMER_APP_VERSION)return;const panel=document.createElement('section');panel.className='panel';panel.style.cssText='position:fixed;z-index:9999;left:12px;right:12px;bottom:12px;max-width:600px;margin:auto;border:2px solid #d8b36b;box-shadow:0 8px 35px #0004;background:#fff';panel.innerHTML='<h2>📲 नया Customer App Update उपलब्ध है</h2><p><b>Version '+escapeHtml(u.version)+'</b></p><p>'+escapeHtml(u.notes||'नया अपडेट उपलब्ध है।')+'</p><p class="muted">'+(u.is_required?'यह अनिवार्य अपडेट है।':'आप चाहें तो बाद में अपडेट कर सकते हैं।')+'</p><div class="actions"><button class="primary" id="downloadCustomerUpdate">APK डाउनलोड करें</button>'+(u.is_required?'':'<button class="soft" id="laterCustomerUpdate">बाद में</button>')+'</div>';document.body.append(panel);panel.querySelector('#downloadCustomerUpdate').onclick=()=>window.open(u.apk_url,'_blank','noopener');panel.querySelector('#laterCustomerUpdate')?.addEventListener('click',()=>panel.remove())}catch(e){console.warn('Update check unavailable',e)}}
-
-
+async function checkCustomerAppUpdate(){
+ try{
+  const r=await db.from('customer_app_updates').select('version,notes,is_required,published_at').eq('is_published',true).order('published_at',{ascending:false}).limit(1).maybeSingle();
+  if(r.error||!r.data)return;
+  const u=r.data;
+  if(u.version===CUSTOMER_APP_VERSION||localStorage.getItem('aftab_update_dismissed')===u.version)return;
+  const panel=document.createElement('section');panel.className='panel';
+  panel.style.cssText='position:fixed;z-index:9999;left:12px;right:12px;bottom:12px;max-width:600px;margin:auto;border:2px solid #d8b36b;box-shadow:0 8px 35px #0004;background:#fff';
+  panel.innerHTML='<h2>📲 नया ऐप अपडेट उपलब्ध है</h2><p><b>Version '+escapeHtml(u.version)+'</b></p><p>'+escapeHtml(u.notes||'नया अपडेट उपलब्ध है।')+'</p><p class="muted">यह अपडेट ऑनलाइन उपलब्ध है। APK डाउनलोड करने की जरूरत नहीं है।</p><div class="actions"><button class="primary" id="applyCustomerUpdate">नया अपडेट खोलें</button>'+(u.is_required?'':'<button class="soft" id="laterCustomerUpdate">बाद में</button>')+'</div>';
+  document.body.append(panel);
+  panel.querySelector('#applyCustomerUpdate').onclick=()=>{localStorage.setItem('aftab_customer_app_version',u.version);window.location.reload()};
+  panel.querySelector('#laterCustomerUpdate')?.addEventListener('click',()=>{localStorage.setItem('aftab_update_dismissed',u.version);panel.remove()});
+ }catch(e){console.warn('Update check unavailable',e)}
+}
 checkCustomerAppUpdate();
 let viewDate=new Date(), selectedDate='', closedCache=[], blockedCache=[], availabilityCache=[];
 const $=id=>document.getElementById(id);
