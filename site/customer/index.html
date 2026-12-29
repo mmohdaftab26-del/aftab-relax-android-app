@@ -25,7 +25,16 @@ input,select,textarea{width:100%;border:1px solid #ccd5ce;border-radius:9px;padd
 <nav><button class="active" id="tabBook" onclick="showTab('book')">बुकिंग करें</button><button id="tabStatus" onclick="showTab('status')">बुकिंग स्टेटस</button><button id="tabRatings" onclick="showTab('ratings')">रेटिंग</button><button id="tabCustomers" onclick="showTab('customers')">हमारे ग्राहक</button><button id="tabInfo" onclick="showTab('info')">जानकारी</button></nav>
 <main>
 <section class="panel" id="founderNoticePanel" style="border:1px solid #d8c9a8;background:#fffaf0;margin-bottom:14px"><h2>Founder ने लिखा है</h2><p id="founderNoticeText" style="white-space:pre-wrap;margin:0">Founder का संदेश लोड हो रहा है…</p></section>
-<section id="book">
+<section class="panel" id="customerAuthPanel">
+<h2 id="authHeading">ग्राहक लॉगिन</h2><p class="muted">मोबाइल नंबर और आपका बनाया हुआ 6 अंकों का PIN डालें। SMS OTP नहीं आएगा।</p>
+<div class="field"><label>मोबाइल नंबर</label><input id="authPhone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10 अंकों का मोबाइल नंबर"/></div>
+<div class="field hidden" id="authNameBox"><label>आपका नाम</label><input id="authName" maxlength="70" placeholder="पूरा नाम"/></div>
+<div class="field"><label>6 अंकों का PIN</label><input id="authPin" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" type="password" placeholder="6 अंकों का PIN"/></div>
+<button class="primary full" id="authSubmit" type="button">लॉगिन करें</button>
+<button class="soft full" id="authToggle" type="button">नया ग्राहक खाता बनाएँ</button>
+<p class="muted" id="authMessage" role="status"></p>
+</section>
+<section class="panel hidden" id="customerSessionPanel"><b id="customerWelcome"></b><p class="muted">आपका Customer ID: <b id="customerId"></b></p><button class="soft" id="customerLogout" type="button">लॉगआउट</button><div id="myBookings"><h2>मेरी बुकिंग</h2><p class="muted">आपकी बुकिंग यहाँ दिखाई देंगी।</p></div></section>\n<section id="book">
 <div class="panel">
 <h1>अपनी बुकिंग करें</h1><p class="muted">कैलेंडर में तारीख चुनें। हरा = समय उपलब्ध, पीला = कुछ समय बुक, लाल = पूरा दिन बंद/भरा हुआ।</p>
 <div class="calendar-head"><button class="soft" onclick="moveMonth(-1)">‹ पिछला</button><b id="monthLabel"></b><button class="soft" onclick="moveMonth(1)">अगला ›</button></div>
@@ -58,7 +67,7 @@ const SUPABASE_URL='https://xmehdqmjlsemxcftvlhx.supabase.co';
 const SUPABASE_KEY='sb_publishable_SkielLZ50-fYpfVzq3hMSA_j07fJYzF';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const CUSTOMER_APP_VERSION='1.0.0';
+const CUSTOMER_APP_VERSION='1.0.0';\nlet authMode='login'; let customerSession=null;
 async function checkCustomerAppUpdate(){
  try{
   const r=await db.from('customer_app_updates').select('version,notes,is_required,published_at').eq('is_published',true).order('published_at',{ascending:false}).limit(1).maybeSingle();
@@ -76,6 +85,55 @@ async function checkCustomerAppUpdate(){
 checkCustomerAppUpdate();
 let viewDate=new Date(), selectedDate='', closedCache=[], blockedCache=[], availabilityCache=[];
 const $=id=>document.getElementById(id);
+function showCustomerApp(session, profile){
+ customerSession=session;
+ const logged=!!session;
+ $('customerAuthPanel').classList.toggle('hidden',logged);
+ $('customerSessionPanel').classList.toggle('hidden',!logged);
+ document.querySelector('nav').classList.toggle('hidden',!logged);
+ ['book','status','ratings','customers','info'].forEach(id=>$(id).classList.toggle('hidden',!logged || id!=='book'));
+ if(logged){$('customerWelcome').textContent='नमस्ते, '+(profile?.full_name||'ग्राहक');$('customerId').textContent=profile?.customer_code||'लोड हो रहा है';$('customer').value=profile?.full_name||'';loadMyBookings();}
+}
+async function loadMyBookings(){
+ const box=$('myBookings');if(!box||!customerSession)return;
+ const r=await db.from('bookings').select('booking_code,service,service_date,start_time,status,hidden_from_customers').eq('customer_user_id',customerSession.user.id).eq('hidden_from_customers',false).order('created_at',{ascending:false}).limit(30);
+ if(r.error){box.innerHTML='<h2>मेरी बुकिंग</h2><p class="muted">बुकिंग लोड नहीं हुई।</p>';return;}
+ box.innerHTML='<h2>मेरी बुकिंग</h2>'+(r.data?.length?r.data.map(x=>'<article class="booking"><b>'+escapeHtml(x.booking_code||'Booking')+'</b><p>'+escapeHtml(x.service)+' · '+escapeHtml(x.service_date)+' · '+String(x.start_time).slice(0,5)+'</p><span class="pill">'+escapeHtml(x.status)+'</span></article>').join(''):'<p class="muted">अभी कोई बुकिंग नहीं है।</p>');
+}
+$('authToggle').onclick=()=>{authMode=authMode==='login'?'register':'login';$('authNameBox').classList.toggle('hidden',authMode!=='register');$('authHeading').textContent=authMode==='register'?'नया ग्राहक खाता':'ग्राहक लॉगिन';$('authSubmit').textContent=authMode==='register'?'खाता बनाएँ':'लॉगिन करें';$('authToggle').textContent=authMode==='register'?'पहले से खाता है? लॉगिन करें':'नया ग्राहक खाता बनाएँ';$('authMessage').textContent='';};
+$('authSubmit').onclick=async()=>{
+ const phone=$('authPhone').value.trim(),pin=$('authPin').value.trim(),name=$('authName').value.trim();
+ if(!/^[0-9]{10}$/.test(phone)||!/^[0-9]{6}$/.test(pin)){ $('authMessage').textContent='10 अंकों का मोबाइल और 6 अंकों का PIN डालें।';return;}
+ if(authMode==='register'&&!name){$('authMessage').textContent='अपना नाम भरें।';return;}
+ $('authSubmit').disabled=true;$('authMessage').textContent='जाँच हो रही है…';
+ try{
+  let result;
+  if(authMode==='register'){
+   result=await db.auth.signUp({phone:'+91'+phone,password:pin,options:{data:{full_name:name}}});
+   if(result.error)throw result.error;
+   if(!result.data.session){$('authMessage').textContent='खाता अनुरोध भेजा गया। Supabase में Phone Confirm बंद होना चाहिए ताकि बिना SMS OTP लॉगिन हो सके। अभी session नहीं मिला।';return;}
+  }else{
+   result=await db.auth.signInWithPassword({phone:'+91'+phone,password:pin});
+   if(result.error)throw result.error;
+  }
+  const session=result.data.session;
+  const pr=await db.from('user_profiles').select('customer_code,full_name,phone').eq('id',session.user.id).single();
+  if(pr.error)throw pr.error;
+  if(pr.data.phone!==phone)throw new Error('इस लॉगिन नंबर का ग्राहक प्रोफाइल मेल नहीं खाता।');
+  showCustomerApp(session,pr.data);
+ }catch(err){$('authMessage').textContent=err.message||'लॉगिन नहीं हुआ।';}
+ finally{$('authSubmit').disabled=false;}
+};
+$('customerLogout').onclick=async()=>{await db.auth.signOut();customerSession=null;showCustomerApp(null,null);};
+async function initCustomerAuth(){
+ const {data}=await db.auth.getSession();
+ if(data.session){
+  const p=await db.from('user_profiles').select('customer_code,full_name,phone').eq('id',data.session.user.id).single();
+  if(!p.error)showCustomerApp(data.session,p.data);else showCustomerApp(null,null);
+ }else showCustomerApp(null,null);
+ db.auth.onAuthStateChange((_event,session)=>{if(!session)showCustomerApp(null,null);});
+}
+
 const pad=n=>String(n).padStart(2,'0'), dateKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const times=()=>{let a=[];for(let h=7;h<22;h++)a.push(`${pad(h)}:00`);return a};
 function showTab(t){if(!['book','status','ratings','customers','info'].includes(t))t='book';['book','status','ratings','customers','info'].forEach(x=>$(x).classList.toggle('hidden',x!==t));[['tabBook','book'],['tabStatus','status'],['tabRatings','ratings'],['tabCustomers','customers'],['tabInfo','info']].forEach(([id,key])=>$(id).classList.toggle('active',key===t));if(t==='ratings')loadPublicReviews();if(t==='customers')loadPublicCustomerCounts()}
@@ -158,5 +216,5 @@ $('customerStatusForm')?.addEventListener('submit',async e=>{
 });
 async function loadFounderNotice(){const box=$('founderNoticePanel'),txt=$('founderNoticeText');if(!box||!txt)return;const r=await db.from('founder_customer_notice').select('message,updated_at').eq('id',1).maybeSingle();if(r.error){txt.textContent='Founder का संदेश अभी उपलब्ध नहीं है।';return}const m=String(r.data?.message||'').trim();if(m){txt.textContent=m;box.classList.remove('hidden')}else{box.classList.add('hidden')}}
 async function shareApp(){let url=location.href;if(!url.startsWith('http'))return alert('पहले ऐप को ऑनलाइन लिंक पर होस्ट करना होगा।');if(navigator.share){try{await navigator.share({title:'Aftab Relax Massage Service',text:'ऐप खोलें और बुकिंग करें:',url})}catch(e){}}else{await navigator.clipboard.writeText(url);alert('ऐप लिंक कॉपी हो गया। WhatsApp में पेस्ट करके भेज दें।')}}
-$('year').textContent=new Date().getFullYear();refreshAvailability();loadFounderNotice();setInterval(loadFounderNotice,15000);
+$('year').textContent=new Date().getFullYear();refreshAvailability();loadFounderNotice();initCustomerAuth();setInterval(loadFounderNotice,15000);
 </script></body></html>
