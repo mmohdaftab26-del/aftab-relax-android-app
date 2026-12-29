@@ -107,9 +107,9 @@ jobs:
           if len(files)!=1: raise SystemExit(f"Expected one MainActivity.java, found {len(files)}")
           p=files[0]; s=p.read_text()
           import re
-          s2,n=re.subn(r'web\\.loadUrl\\("https://mmohdaftab26-del\\.github\\.io/aftab-relax-android-app/customer/"\\);',f'web.loadUrl("{url}");',s,count=1)
-          if n!=1: raise SystemExit("Could not switch Founder WebView to its private login page")
-          p.write_text(s2)
+          old='web.loadUrl("https://mmohdaftab26-del.github.io/aftab-relax-android-app/customer/");'
+          if old not in s: raise SystemExit("Customer WebView URL not found before Founder build")
+          p.write_text(s.replace(old, f'web.loadUrl("{url}");', 1))
           PY
 
       - name: Build Founder APK
