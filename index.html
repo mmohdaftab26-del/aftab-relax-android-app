@@ -147,7 +147,7 @@ $('authSubmit').onclick=async()=>{
  }
 };
 $('customerLogout').onclick=async()=>{await db.auth.signOut();customerSession=null;showCustomerApp(null,null);};
-async async function initCustomerAuth(){
+async function initCustomerAuth(){
  const {data}=await db.auth.getSession();
  const hasConfirmedLogin=localStorage.getItem('aftabCustomerLoginReady')==='1';
  if(data.session&&hasConfirmedLogin){
