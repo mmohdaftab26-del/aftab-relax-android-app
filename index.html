@@ -28,7 +28,6 @@ input,select,textarea{width:100%;border:1px solid #ccd5ce;border-radius:9px;padd
 <section class="panel" id="customerAuthPanel">
 <h2 id="authHeading">ग्राहक लॉगिन</h2><p class="muted">मोबाइल नंबर और आपका बनाया हुआ 6 अंकों का PIN डालें। SMS OTP नहीं आएगा।</p>
 <div class="field"><label>मोबाइल नंबर</label><input id="authPhone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10 अंकों का मोबाइल नंबर"/></div>
-<div class="field hidden" id="authNameBox"><label>आपका नाम</label><input id="authName" maxlength="70" placeholder="पूरा नाम"/></div>
 <div class="field"><label>6 अंकों का PIN</label><input id="authPin" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" type="password" placeholder="6 अंकों का PIN"/></div>
 <button class="primary full" id="authSubmit" type="button">लॉगिन करें</button>
 <button class="soft full" id="authToggle" type="button">नया ग्राहक खाता बनाएँ</button>
@@ -100,29 +99,50 @@ async function loadMyBookings(){
  if(r.error){box.innerHTML='<h2>मेरी बुकिंग</h2><p class="muted">बुकिंग लोड नहीं हुई।</p>';return;}
  box.innerHTML='<h2>मेरी बुकिंग</h2>'+(r.data?.length?r.data.map(x=>'<article class="booking"><b>'+escapeHtml(x.booking_code||'Booking')+'</b><p>'+escapeHtml(x.service)+' · '+escapeHtml(x.service_date)+' · '+String(x.start_time).slice(0,5)+'</p><span class="pill">'+escapeHtml(x.status)+'</span></article>').join(''):'<p class="muted">अभी कोई बुकिंग नहीं है।</p>');
 }
-$('authToggle').onclick=()=>{authMode=authMode==='login'?'register':'login';$('authNameBox').classList.toggle('hidden',authMode!=='register');$('authHeading').textContent=authMode==='register'?'नया ग्राहक खाता':'ग्राहक लॉगिन';$('authSubmit').textContent=authMode==='register'?'खाता बनाएँ':'लॉगिन करें';$('authToggle').textContent=authMode==='register'?'पहले से खाता है? लॉगिन करें':'नया ग्राहक खाता बनाएँ';$('authMessage').textContent='';};
+$('authToggle').onclick=()=>{authMode=authMode==='login'?'register':'login';$('authHeading').textContent=authMode==='register'?'नया ग्राहक साइनअप':'ग्राहक लॉगिन';$('authSubmit').textContent=authMode==='register'?'साइनअप करें':'लॉगिन करें';$('authToggle').textContent=authMode==='register'?'पहले से खाता है? लॉगिन करें':'नया ग्राहक साइनअप';$('authMessage').textContent='';$('authPin').value='';};
 $('authSubmit').onclick=async()=>{
- const phone=$('authPhone').value.trim(),pin=$('authPin').value.trim(),name=$('authName').value.trim();
- if(!/^[0-9]{10}$/.test(phone)||!/^[0-9]{6}$/.test(pin)){ $('authMessage').textContent='10 अंकों का मोबाइल और 6 अंकों का PIN डालें।';return;}
- if(authMode==='register'&&!name){$('authMessage').textContent='अपना नाम भरें।';return;}
- $('authSubmit').disabled=true;$('authMessage').textContent='जाँच हो रही है…';
+ const phone=$('authPhone').value.trim(),pin=$('authPin').value.trim();
+ if(!/^[0-9]{10}$/.test(phone)||!/^[0-9]{6}$/.test(pin)){
+  $('authMessage').textContent='10 अंकों का मोबाइल नंबर और 6 अंकों का PIN डालें।';return;
+ }
+ $('authSubmit').disabled=true;
+ $('authMessage').textContent=authMode==='register'?'आपका खाता बनाया जा रहा है…':'लॉगिन जाँचा जा रहा है…';
  try{
   let result;
   if(authMode==='register'){
-   result=await db.auth.signUp({phone:'+91'+phone,password:pin,options:{data:{full_name:name}}});
+   result=await db.auth.signUp({phone:'+91'+phone,password:pin,options:{data:{full_name:'ग्राहक'}}});
    if(result.error)throw result.error;
-   if(!result.data.session){$('authMessage').textContent='खाता अनुरोध भेजा गया। Supabase में Phone Confirm बंद होना चाहिए ताकि बिना SMS OTP लॉगिन हो सके। अभी session नहीं मिला।';return;}
+   if(!result.data.session){
+    $('authMessage').textContent='खाता अभी सक्रिय नहीं हुआ। Supabase में Phone Confirm बंद होना चाहिए; OTP/SMS की जरूरत नहीं है।';
+    return;
+   }
   }else{
    result=await db.auth.signInWithPassword({phone:'+91'+phone,password:pin});
    if(result.error)throw result.error;
   }
   const session=result.data.session;
-  const pr=await db.from('user_profiles').select('customer_code,full_name,phone').eq('id',session.user.id).single();
+  if(!session)throw new Error('लॉगिन सेशन नहीं मिला। फिर कोशिश करें।');
+  let pr;
+  for(let attempt=0;attempt<4;attempt++){
+   pr=await db.from('user_profiles').select('customer_code,full_name,phone').eq('id',session.user.id).maybeSingle();
+   if(!pr.error&&pr.data)break;
+   await new Promise(resolve=>setTimeout(resolve,350));
+  }
   if(pr.error)throw pr.error;
-  if(pr.data.phone!==phone)throw new Error('इस लॉगिन नंबर का ग्राहक प्रोफाइल मेल नहीं खाता।');
+  if(!pr.data)throw new Error('ग्राहक प्रोफाइल नहीं बनी। कृपया Founder को बताएं।');
+  if(String(pr.data.phone||'').replace(/\D/g,'').slice(-10)!==phone)throw new Error('इस मोबाइल नंबर का ग्राहक प्रोफाइल मेल नहीं खाता।');
+  $('authPin').value='';
   showCustomerApp(session,pr.data);
- }catch(err){$('authMessage').textContent=err.message||'लॉगिन नहीं हुआ।';}
- finally{$('authSubmit').disabled=false;}
+ }catch(err){
+  const message=String(err?.message||'');
+  $('authMessage').textContent=/invalid login credentials|invalid credentials|invalid password/i.test(message)
+   ?'मोबाइल नंबर या 6 डिजिट PIN गलत है।'
+   :/already registered|user already exists|phone.*exists/i.test(message)
+    ?'इस मोबाइल नंबर से खाता पहले से बना है। लॉगिन करें।'
+    :message||'खाता नहीं बना। कृपया फिर कोशिश करें।';
+ }finally{
+  $('authSubmit').disabled=false;
+ }
 };
 $('customerLogout').onclick=async()=>{await db.auth.signOut();customerSession=null;showCustomerApp(null,null);};
 async function initCustomerAuth(){
