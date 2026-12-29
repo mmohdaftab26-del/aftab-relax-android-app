@@ -1,2 +1,3 @@
-Build request for the current customer-only AFTAB RELAX MASSAGE SERVICE app.
-Founder/Admin remains excluded from the customer app.
+Build request: rebuild both Customer and private Founder APKs from the latest main branch.
+Include current index.html and founder.html assets, booking hide/restore, and Founder-managed Customer App update manager.
+Founder/Admin remains separate from the Customer app.
