@@ -108,6 +108,8 @@ $('authSubmit').onclick=async()=>{
  $('authSubmit').disabled=true;
  $('authMessage').textContent=authMode==='register'?'आपका खाता बनाया जा रहा है…':'लॉगिन जाँचा जा रहा है…';
  try{
+  await db.auth.signOut();
+  localStorage.removeItem('aftabCustomerLoginReady');
   let result;
   if(authMode==='register'){
    result=await db.auth.signUp({phone:'+91'+phone,password:pin,options:{data:{full_name:'ग्राहक'}}});
@@ -147,11 +149,20 @@ $('authSubmit').onclick=async()=>{
 $('customerLogout').onclick=async()=>{await db.auth.signOut();customerSession=null;showCustomerApp(null,null);};
 async async function initCustomerAuth(){
  const {data}=await db.auth.getSession();
- if(data.session){
+ const hasConfirmedLogin=localStorage.getItem('aftabCustomerLoginReady')==='1';
+ if(data.session&&hasConfirmedLogin){
   const p=await db.from('user_profiles').select('customer_code,full_name,phone').eq('id',data.session.user.id).single();
   if(!p.error)showCustomerApp(data.session,p.data);else showCustomerApp(null,null);
- }else showCustomerApp(null,null);
- db.auth.onAuthStateChange((_event,session)=>{if(!session)showCustomerApp(null,null);else if(!customerSession||customerSession.access_token!==session.access_token){db.from('user_profiles').select('customer_code,full_name,phone').eq('id',session.user.id).single().then(({data,error})=>{if(!error&&data)showCustomerApp(session,data);});}});
+ }else{
+  showCustomerApp(null,null);
+ }
+ db.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT'){localStorage.removeItem('aftabCustomerLoginReady');showCustomerApp(null,null);}
+  if(event==='SIGNED_IN'&&session){
+   localStorage.setItem('aftabCustomerLoginReady','1');
+   db.from('user_profiles').select('customer_code,full_name,phone').eq('id',session.user.id).single().then(({data,error})=>{if(!error&&data)showCustomerApp(session,data);});
+  }
+ });
 }
 
 const pad=n=>String(n).padStart(2,'0'), dateKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
