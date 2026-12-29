@@ -109,11 +109,11 @@ $('authSubmit').onclick=async()=>{
  try{
   let result;
   if(authMode==='register'){
-   result=await db.auth.signUp({phone,password:pin,options:{data:{full_name:name}}});
+   result=await db.auth.signUp({phone:'+91'+phone,password:pin,options:{data:{full_name:name}}});
    if(result.error)throw result.error;
    if(!result.data.session){$('authMessage').textContent='खाता अनुरोध भेजा गया। Supabase में Phone Confirm बंद होना चाहिए ताकि बिना SMS OTP लॉगिन हो सके। अभी session नहीं मिला।';return;}
   }else{
-   result=await db.auth.signInWithPassword({phone,password:pin});
+   result=await db.auth.signInWithPassword({phone:'+91'+phone,password:pin});
    if(result.error)throw result.error;
   }
   const session=result.data.session;
