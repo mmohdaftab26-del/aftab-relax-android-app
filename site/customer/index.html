@@ -30,10 +30,26 @@ input,select,textarea{width:100%;border:1px solid #ccd5ce;border-radius:9px;padd
 <div class="field"><label>मोबाइल नंबर</label><input id="authPhone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10 अंकों का मोबाइल नंबर"/></div>
 <div class="field"><label>6 अंकों का PIN</label><input id="authPin" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" type="password" placeholder="6 अंकों का PIN"/></div>
 <button class="primary full" id="authSubmit" type="button">लॉगिन करें</button>
-<button class="soft full" id="authToggle" type="button">नया ग्राहक खाता बनाएँ</button>
+<button class="soft full" id="authToggle" type="button" onclick="toggleCustomerAuthMode()">नया ग्राहक खाता बनाएँ</button>
 <p class="muted" id="authMessage" role="status"></p>
 </section>
-<section class="panel hidden" id="customerSessionPanel"><b id="customerWelcome"></b><p class="muted">आपका Customer ID: <b id="customerId"></b></p><button class="soft" id="customerLogout" type="button">लॉगआउट</button><div id="myBookings"><h2>मेरी बुकिंग</h2><p class="muted">आपकी बुकिंग यहाँ दिखाई देंगी।</p></div></section>\n<section id="book" class="hidden">
+<section class="panel hidden" id="customerSessionPanel"><b id="customerWelcome"></b><p class="muted">आपका Customer ID: <b id="customerId"></b></p><button class="soft" id="customerLogout" type="button">लॉगआउट</button><div id="myBookings"><h2>मेरी बुकिंग</h2><p class="muted">आपकी बुकिंग यहाँ दिखाई देंगी।</p></div></section>
+<script>
+window.toggleCustomerAuthMode=function(){
+ const panel=document.getElementById("customerAuthPanel");
+ if(!panel)return;
+ const mode=panel.dataset.authMode==="register"?"login":"register";
+ panel.dataset.authMode=mode;
+ document.getElementById("authHeading").textContent=mode==="register"?"नया ग्राहक खाता बनाएँ":"ग्राहक लॉगिन";
+ document.getElementById("authSubmit").textContent=mode==="register"?"खाता सेव करें":"लॉगिन करें";
+ document.getElementById("authToggle").textContent=mode==="register"?"पहले से खाता है? लॉगिन करें":"नया ग्राहक खाता बनाएँ";
+ const desc=panel.querySelector(".muted");
+ if(desc)desc.textContent=mode==="register"?"अपना 10 अंकों का मोबाइल नंबर और अपना बनाया हुआ 6 अंकों का PIN डालें। फिर खाता सेव करें। SMS OTP नहीं आएगा।":"अपने खाते का मोबाइल नंबर और वही 6 अंकों का PIN डालकर लॉगिन करें। SMS OTP नहीं आएगा।";
+ const msg=document.getElementById("authMessage");if(msg)msg.textContent="";
+ const pin=document.getElementById("authPin");if(pin)pin.value="";
+};
+</script>
+<section id="book" class="hidden">
 <div class="panel">
 <h1>अपनी बुकिंग करें</h1><p class="muted">कैलेंडर में तारीख चुनें। हरा = समय उपलब्ध, पीला = कुछ समय बुक, लाल = पूरा दिन बंद/भरा हुआ।</p>
 <div class="calendar-head"><button class="soft" onclick="moveMonth(-1)">‹ पिछला</button><b id="monthLabel"></b><button class="soft" onclick="moveMonth(1)">अगला ›</button></div>
@@ -100,7 +116,7 @@ async function loadMyBookings(){
  if(r.error){box.innerHTML='<h2>मेरी बुकिंग</h2><p class="muted">बुकिंग लोड नहीं हुई।</p>';return;}
  box.innerHTML='<h2>मेरी बुकिंग</h2>'+(r.data?.length?r.data.map(x=>'<article class="booking"><b>'+escapeHtml(x.booking_code||'Booking')+'</b><p>'+escapeHtml(x.service)+' · '+escapeHtml(x.service_date)+' · '+String(x.start_time).slice(0,5)+'</p><span class="pill">'+escapeHtml(x.status)+'</span></article>').join(''):'<p class="muted">अभी कोई बुकिंग नहीं है।</p>');
 }
-$('authToggle').onclick=()=>{authMode=authMode==='login'?'register':'login';$('authHeading').textContent=authMode==='register'?'नया ग्राहक साइनअप':'ग्राहक लॉगिन';$('authSubmit').textContent=authMode==='register'?'साइनअप करें':'लॉगिन करें';$('authToggle').textContent=authMode==='register'?'पहले से खाता है? लॉगिन करें':'नया ग्राहक साइनअप';$('authMessage').textContent='';$('authPin').value='';};
+$('authToggle').onclick=()=>{toggleCustomerAuthMode();authMode=$('customerAuthPanel').dataset.authMode||'login';};
 $('authSubmit').onclick=async()=>{
  const phone=$('authPhone').value.trim(),pin=$('authPin').value.trim();
  if(!/^[0-9]{10}$/.test(phone)||!/^[0-9]{6}$/.test(pin)){
