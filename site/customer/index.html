@@ -277,7 +277,7 @@ $('customerStatusForm')?.addEventListener('submit',async e=>{
   if(requestId===statusLookupRequest&&button){button.disabled=false;button.textContent='मेरा स्टेटस देखें';}
  }
 });
-async function loadFounderNotice(){const box=$('founderNoticePanel'),txt=$('founderNoticeText');if(!box||!txt)return;const r=await db.from('founder_customer_notice').select('message,updated_at').eq('id',1).maybeSingle();if(r.error){txt.textContent='Founder का संदेश अभी उपलब्ध नहीं है।';return}const m=String(r.data?.message||'').trim();if(m){txt.textContent=m;box.classList.remove('hidden')}else{box.classList.add('hidden')}}
+async function loadFounderNotice(){const box=$('founderNoticePanel'),txt=$('founderNoticeText');if(!box||!txt)return;try{const r=await db.from('founder_customer_notice').select('message,updated_at').eq('id',1).maybeSingle();if(r.error){console.error('Founder notice load failed:',r.error);txt.textContent='Founder का संदेश अभी उपलब्ध नहीं है।';return}const m=String(r.data?.message||'').trim();if(m){txt.textContent=m;box.classList.remove('hidden')}else{box.classList.add('hidden')}}catch(err){console.error('Founder notice request failed:',err);txt.textContent='Founder का संदेश अभी उपलब्ध नहीं है।'}}
 async function shareApp(){let url=location.href;if(!url.startsWith('http'))return alert('पहले ऐप को ऑनलाइन लिंक पर होस्ट करना होगा।');if(navigator.share){try{await navigator.share({title:'Aftab Relax Massage Service',text:'ऐप खोलें और बुकिंग करें:',url})}catch(e){}}else{await navigator.clipboard.writeText(url);alert('ऐप लिंक कॉपी हो गया। WhatsApp में पेस्ट करके भेज दें।')}}
 $('year').textContent=new Date().getFullYear();refreshAvailability();loadFounderNotice();initCustomerAuth();setInterval(loadFounderNotice,15000);
 </script></body></html>
