@@ -24,6 +24,13 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Vendor Supabase browser SDK for Customer App
+        run: |
+          PACKAGE_TGZ="$(npm pack @supabase/supabase-js@2 --silent --pack-destination /tmp)"
+          mkdir -p /tmp/supabase-package site/customer/vendor
+          tar -xzf "/tmp/$PACKAGE_TGZ" -C /tmp/supabase-package
+          test -s /tmp/supabase-package/package/dist/umd/supabase.js
+          cp /tmp/supabase-package/package/dist/umd/supabase.js site/customer/vendor/supabase.js
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
