@@ -55,7 +55,55 @@ window.__aftabFounderReset=async(email)=>{if(!window.__aftabFounderDb){$('loginM
 
 $('logout').onclick=async()=>{clearInterval(refreshHandle);await db.auth.signOut();showApp(false)};
 async function startDashboard(){const ok=await founderCheck();if(!ok){msg('loginMsg','Founder अकाउंट/डिवाइस सत्यापन असफल।');return}showApp(true);await Promise.all([loadBookings(),loadReviews(),loadTimer(),loadBlockedSlots(),loadFounderNotice(),loadFounderCustomerCounts(),loadUpdateHistory()]);refreshHandle=setInterval(()=>{loadBookings();loadReviews();loadTimer()},10000)}
-async function loadFounderCustomerCounts(){const el=$('founderCustomerCounts');const r=await db.rpc('get_public_customer_booking_counts');if(r.error){el.textContent='ग्राहक सूची लोड नहीं हुई।';return}const a=r.data||[];el.innerHTML=a.length?a.map(x=>'<div class="booking" style="display:flex;justify-content:space-between"><b>'+esc(x.customer_name)+'</b><span>'+Number(x.booking_count)+' बुकिंग</span></div>').join(''):'अभी कोई ग्राहक नहीं।'}
+async function loadFounderCustomerCounts(){
+ const el=$('founderCustomerCounts');
+ el.textContent='ग्राहक सूची लोड हो रही है…';
+ try{
+  const all=[];
+  for(let start=0;;start+=1000){
+   const r=await db.from('bookings').select('customer_name,hidden_from_customers').order('created_at',{ascending:false}).range(start,start+999);
+   if(r.error)throw r.error;
+   all.push(...(r.data||[]));
+   if(!r.data||r.data.length<1000)break;
+  }
+  const groups=new Map();
+  for(const row of all){
+   const name=String(row.customer_name||'').trim();
+   if(!name)continue;
+   const key=name.toLocaleLowerCase('en');
+   if(!groups.has(key))groups.set(key,{name,count:0,hidden:0});
+   const g=groups.get(key);g.count++;if(row.hidden_from_customers)g.hidden++;
+  }
+  const rows=[...groups.values()].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name));
+  el.innerHTML=rows.length?rows.map((g,i)=>{
+   const allHidden=g.hidden===g.count;
+   const partlyHidden=g.hidden>0&&!allHidden;
+   const actionHidden=!allHidden;
+   const state=allHidden?'सभी बुकिंग छिपी हुई':partlyHidden?'कुछ बुकिंग छिपी हुई':'सभी बुकिंग दिखाई दे रही हैं';
+   const button=allHidden?'सभी बुकिंग वापस दिखाएँ':'इस ग्राहक की सभी बुकिंग छिपाएँ';
+   return '<article class="booking"><div class="booking-head"><b>'+esc(g.name)+'</b><span class="pill">'+g.count+' बुकिंग</span></div><div class="muted">'+state+' ('+g.hidden+' छिपी हुई)</div><div class="actions"><button class="'+(actionHidden?'danger':'gold')+'" data-customer-visibility="'+i+'">'+button+'</button></div></article>';
+  }).join(''):'अभी कोई ग्राहक नहीं।';
+  rows.forEach((g,i)=>{
+   const button=el.querySelector('[data-customer-visibility="'+i+'"]');
+   button?.addEventListener('click',()=>setCustomerGroupVisibility(g.name,g.hidden!==g.count));
+  });
+ }catch(err){el.textContent='ग्राहक सूची लोड नहीं हुई: '+(err?.message||'कृपया दोबारा कोशिश करें।')}
+}
+async function setCustomerGroupVisibility(name,hide){
+ const question=hide?'क्या '+name+' की सभी बुकिंग Customer App से छिपानी हैं? बुकिंग रिकॉर्ड और Status सुरक्षित रहेंगे।':'क्या '+name+' की सभी बुकिंग Customer App में वापस दिखानी हैं?';
+ if(!confirm(question))return;
+ const box=$('founderCustomerCounts');
+ box.querySelectorAll('button').forEach(b=>b.disabled=true);
+ try{
+  const r=await db.rpc('set_customer_bookings_visibility',{p_customer_name:name,p_hidden:hide});
+  if(r.error)throw r.error;
+  await Promise.all([loadFounderCustomerCounts(),loadBookings()]);
+  alert(hide?'इस ग्राहक की सभी बुकिंग Customer App से छिपा दी गई हैं।':'इस ग्राहक की सभी बुकिंग Customer App में वापस दिखा दी गई हैं।');
+ }catch(err){
+  alert('बदलाव सेव नहीं हुआ: '+(err?.message||'Founder अनुमति जाँचें।'));
+  await loadFounderCustomerCounts();
+ }
+}
 
 async function loadUpdateHistory(){const box=$('updateHistory');if(!box)return;const r=await db.from('customer_app_updates').select('id,version,notes,apk_url,is_required,is_published,created_at,published_at').order('created_at',{ascending:false}).limit(20);if(r.error){box.textContent='Update सूची लोड नहीं हुई: '+r.error.message;return}const rows=r.data||[];box.innerHTML=rows.length?'<h3>Update History</h3>'+rows.map(x=>'<article class="booking"><b>Version '+esc(x.version)+'</b> · <span class="pill '+(x.is_published?'accepted':'pending')+'">'+(x.is_published?'Published':'Draft')+'</span><p>'+esc(x.notes||'')+'</p><div class="small">प्रकाशन: Online Web Update</div><div class="actions">'+(x.is_published?'':'<button class="gold" onclick="publishCustomerUpdate(\''+x.id+'\')">Publish</button>')+'</div></article>').join(''):'अभी कोई अपडेट नहीं है।'}
 async function saveCustomerUpdate(publish){const version=$('updateVersion').value.trim(),notes=$('updateNotes').value.trim(),required=$('updateRequired').checked;if(!version||!notes){msg('updateManagerStatus','Version और बदलाव की जानकारी भरें।');return}const btn=$(publish?'publishUpdate':'saveUpdateDraft');btn.disabled=true;msg('updateManagerStatus',publish?'Update publish हो रहा है…':'Draft सेव हो रहा है…');const payload={version,notes,apk_url:null,is_required:required,is_published:publish,published_at:publish?new Date().toISOString():null};const r=await db.from('customer_app_updates').insert(payload).select('id').single();btn.disabled=false;if(r.error){msg('updateManagerStatus','Update सेव नहीं हुआ: '+r.error.message);return}msg('updateManagerStatus',publish?'ऑनलाइन अपडेट प्रकाशित हो गया। ग्राहक ऐप अगली जाँच में सूचना दिखाएगा।':'Draft सेव हो गया। ग्राहक को अभी कोई सूचना नहीं जाएगी।');await loadUpdateHistory()}
