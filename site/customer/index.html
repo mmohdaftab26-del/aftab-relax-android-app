@@ -129,7 +129,7 @@ function showCustomerApp(session, profile){
 }
 async function loadMyBookings(){
  const box=$('myBookings');if(!box||!customerSession)return;
- const r=await db.from('bookings').select('booking_code,service,service_date,start_time,status,hidden_from_customers').eq('customer_user_id',customerSession.user.id).eq('hidden_from_customers',false).order('created_at',{ascending:false}).limit(30);
+ const r=await db.from('bookings').select('booking_code,service,service_date,start_time,status,hidden_from_customers').eq('customer_user_id',customerSession.user.id).order('created_at',{ascending:false}).limit(30);
  if(r.error){box.innerHTML='<h2>मेरी बुकिंग</h2><p class="muted">बुकिंग लोड नहीं हुई।</p>';return;}
  box.innerHTML='<h2>मेरी बुकिंग</h2>'+(r.data?.length?r.data.map(x=>'<article class="booking"><b>'+escapeHtml(x.booking_code||'Booking')+'</b><p>'+escapeHtml(x.service)+' · '+escapeHtml(x.service_date)+' · '+String(x.start_time).slice(0,5)+'</p><span class="pill">'+escapeHtml(x.status)+'</span></article>').join(''):'<p class="muted">अभी कोई बुकिंग नहीं है।</p>');
 }
