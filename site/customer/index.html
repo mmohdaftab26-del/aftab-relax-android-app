@@ -29,7 +29,7 @@ input,select,textarea{width:100%;border:1px solid #ccd5ce;border-radius:9px;padd
 <h2 id="authHeading">ग्राहक लॉगिन</h2><p class="muted">मोबाइल नंबर और आपका बनाया हुआ 6 अंकों का PIN डालें। SMS OTP नहीं आएगा।</p>
 <div class="field"><label>मोबाइल नंबर</label><input id="authPhone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10 अंकों का मोबाइल नंबर"/></div>
 <div class="field"><label>6 अंकों का PIN</label><input id="authPin" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" type="password" placeholder="6 अंकों का PIN"/></div>
-<button class="primary full" id="authSubmit" type="button">लॉगिन करें</button>
+<button class="primary full" id="authSubmit" type="button" onclick="if(typeof window.customerAuthSubmit===\'function\'){window.customerAuthSubmit()}else{document.getElementById(\'authMessage\').textContent=\'ऐप का जरूरी सिस्टम अभी लोड नहीं हुआ। इंटरनेट चालू करके पेज दोबारा खोलें।\'}">लॉगिन करें</button>
 <button class="soft full" id="authToggle" type="button" onclick="toggleCustomerAuthMode();">नया ग्राहक खाता बनाएँ</button>
 <p class="muted" id="authMessage" role="status"></p>
 </section>
@@ -117,7 +117,7 @@ async function loadMyBookings(){
  box.innerHTML='<h2>मेरी बुकिंग</h2>'+(r.data?.length?r.data.map(x=>'<article class="booking"><b>'+escapeHtml(x.booking_code||'Booking')+'</b><p>'+escapeHtml(x.service)+' · '+escapeHtml(x.service_date)+' · '+String(x.start_time).slice(0,5)+'</p><span class="pill">'+escapeHtml(x.status)+'</span></article>').join(''):'<p class="muted">अभी कोई बुकिंग नहीं है।</p>');
 }
 
-$('authSubmit').onclick=async()=>{
+window.customerAuthSubmit=async()=>{
  authMode=$('customerAuthPanel').dataset.authMode||'login';
  const phone=$('authPhone').value.trim(),pin=$('authPin').value.trim();
  if(!/^[0-9]{10}$/.test(phone)||!/^[0-9]{6}$/.test(pin)){
