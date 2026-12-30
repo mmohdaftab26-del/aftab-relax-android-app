@@ -228,7 +228,7 @@ $('customerStatusForm')?.addEventListener('submit',async e=>{
  const phone=$('lookupPhone').value.trim();
  const box=$('customerStatusResult');
  const button=e.currentTarget.querySelector('button[type="submit"]');
- if(!/^AFT-\\d{4}-\\d{6}$/.test(entered)||!/^[0-9]{10}$/.test(phone)){box.textContent='सही AFT Booking ID और 10 अंकों का मोबाइल नंबर डालें।';return}
+ if(!/^AFT-\d{4}-\d{6}$/.test(entered)||!/^[0-9]{10}$/.test(phone)){box.textContent='सही AFT Booking ID और 10 अंकों का मोबाइल नंबर डालें।';return}
  box.textContent='Booking ID '+entered+' का स्टेटस देखा जा रहा है…';
  if(button){button.disabled=true;button.textContent='जाँच हो रही है…';}
  try{
