@@ -29,6 +29,7 @@
  let ready=false;
  const reveal=()=>{if(ready)return;ready=true;form.classList.remove('hidden');msg.textContent='लिंक सत्यापित है। अब नया पासवर्ड सेट करें।'};
  db.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'&&session?.user?.email?.toLowerCase()==='mmohdaftab26@gmail.com')reveal();});
+ const founderOnly=async user=>{if(user?.email?.toLowerCase()==='mmohdaftab26@gmail.com')return true;await db.auth.signOut({scope:'local'});msg.textContent='यह रीसेट लिंक केवल Founder अकाउंट के लिए है।';return false;};
  form.onsubmit=async e=>{
   e.preventDefault();const p=document.getElementById('p1').value,q=document.getElementById('p2').value;
   if(p.length<8){msg.textContent='पासवर्ड कम से कम 8 अक्षर का रखें।';return}
@@ -42,11 +43,13 @@
   form.classList.add('hidden');await db.auth.signOut();
  };
  try{
-  const params=new URLSearchParams(location.search),tokenHash=params.get('token_hash'),type=params.get('type');
-  if(tokenHash&&type==='recovery'){const verified=await db.auth.verifyOtp({token_hash:tokenHash,type:'recovery'});if(verified.error){msg.textContent='रीसेट लिंक मान्य नहीं रहा: '+verified.error.message+'। Founder ऐप से नया लिंक भेजें।';return}reveal();return}
+  const params=new URLSearchParams(location.search),code=params.get('code'),tokenHash=params.get('token_hash'),type=params.get('type');
+  if(params.get('error_description')){msg.textContent='लिंक में समस्या: '+params.get('error_description');return}
+  if(code){const exchanged=await db.auth.exchangeCodeForSession(code);if(exchanged.error){msg.textContent='PKCE रीसेट लिंक सत्यापित नहीं हुआ: '+exchanged.error.message;return}if(!await founderOnly(exchanged.data?.user||exchanged.data?.session?.user))return;history.replaceState({},document.title,location.pathname);reveal();return}
+  if(tokenHash&&type==='recovery'){const verified=await db.auth.verifyOtp({token_hash:tokenHash,type:'recovery'});if(verified.error){msg.textContent='रीसेट लिंक मान्य नहीं रहा: '+verified.error.message+'। Founder ऐप से नया लिंक भेजें।';return}if(!await founderOnly(verified.data?.user||verified.data?.session?.user))return;reveal();return}
   const hash=new URLSearchParams(location.hash.slice(1)),accessToken=hash.get('access_token'),refreshToken=hash.get('refresh_token');
   if(hash.get('error_description')){msg.textContent='लिंक में समस्या: '+hash.get('error_description');return}
-  if(accessToken&&refreshToken){const restored=await db.auth.setSession({access_token:accessToken,refresh_token:refreshToken});if(restored.error){msg.textContent='रीसेट लिंक सत्यापित नहीं हुआ: '+restored.error.message;return}reveal();return}
+  if(accessToken&&refreshToken){const restored=await db.auth.setSession({access_token:accessToken,refresh_token:refreshToken});if(restored.error){msg.textContent='रीसेट लिंक सत्यापित नहीं हुआ: '+restored.error.message;return}if(!await founderOnly(restored.data?.user||restored.data?.session?.user))return;reveal();return}
   const {data,error}=await db.auth.getSession();if(error){msg.textContent='लिंक सत्यापित नहीं हुआ: '+error.message;return}
   if(data.session?.user?.email?.toLowerCase()==='mmohdaftab26@gmail.com'){reveal();return}
   msg.textContent='इस ईमेल लिंक में रीसेट टोकन नहीं मिला। Founder ऐप से नया Reset Password ईमेल भेजें।';
