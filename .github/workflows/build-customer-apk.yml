@@ -26,7 +26,7 @@ jobs:
           if len(files)!=1: raise SystemExit(f"Expected one MainActivity.java, found {len(files)}")
           p=files[0]; s=p.read_text()
           import re
-          s2,n=re.subn(r'web\\.loadUrl\\("(?:file:///android_asset/index\\.html|https://[^"]+)"\\);',
+          s2,n=re.subn(r'web\.loadUrl\("(?:file:///android_asset/index\.html|https://[^"]+)"\);',
                        f'web.loadUrl("{url}");',s,count=1)
           if n!=1: raise SystemExit("Could not safely set Customer website URL in MainActivity.java")
           p.write_text(s2)
