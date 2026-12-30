@@ -1,3 +1,4 @@
+# Re-trigger deployment after the GitHub Actions queue incident; no deployment behavior changed.
 name: Deploy Aftab web apps to GitHub Pages
 on:
   push:
@@ -5,7 +6,7 @@ on:
     paths:
       - 'site/**'
       - '.github/workflows/deploy-pages.yml'
-  workflow_dispatch:
+  workflow_dispatch
 permissions:
   contents: read
   pages: write
