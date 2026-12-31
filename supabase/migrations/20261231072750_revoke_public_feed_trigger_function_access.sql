@@ -1,0 +1,1 @@
+revoke all on function public.bump_customer_public_feed_revision() from public, anon, authenticated;
