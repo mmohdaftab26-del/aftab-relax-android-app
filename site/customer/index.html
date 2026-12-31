@@ -98,24 +98,46 @@ if(!window.supabase||typeof window.supabase.createClient!=='function'){
 }
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const CUSTOMER_APP_VERSION='1.0.0';
-window.refreshCustomerApp=function(){const b=document.getElementById('customerRefreshButton');if(b){b.disabled=true;b.textContent='↻ लोड हो रहा है…'}const target=new URL(window.location.href);target.searchParams.set('refresh',String(Date.now()));window.location.replace(target.toString())};
+const CUSTOMER_APP_VERSION='1.0.1';
 let authMode='login'; let customerSession=null;
+let customerUpdateLocked=false;
+function showMandatoryCustomerRefresh(version,notes){
+ if(customerUpdateLocked)return;
+ customerUpdateLocked=true;
+ const overlay=document.createElement('div');
+ overlay.id='aftabMandatoryRefreshOverlay';
+ overlay.style.cssText='position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,24,21,.88);backdrop-filter:blur(5px)';
+ overlay.innerHTML='<section style="width:min(100%,440px);background:#fff;border:3px solid #d8b36b;border-radius:20px;padding:26px 20px;text-align:center;box-shadow:0 12px 45px #0006"><div style="font-size:42px;margin-bottom:10px">↻</div><h2 style="margin:0 0 12px;color:#173b35">नया अपडेट उपलब्ध है</h2><p style="margin:0 0 10px;font-weight:700">Version '+escapeHtml(version)+'</p><p style="margin:0 0 22px;color:#68746e;line-height:1.5">'+escapeHtml(notes||'नया अपडेट उपलब्ध है।')+'</p><button id="aftabMandatoryRefreshButton" style="width:100%;padding:15px 18px;border-radius:12px;background:#173b35;color:#fff;font-size:17px;font-weight:750">↻ रिफ्रेश करें</button><p id="aftabRefreshStatus" style="font-size:12px;color:#68746e;margin:12px 0 0">रिफ्रेश किए बिना Customer App नहीं खुलेगा।</p></section>';
+ document.body.append(overlay);
+ document.getElementById('aftabMandatoryRefreshButton').onclick=()=>{
+  const b=document.getElementById('aftabMandatoryRefreshButton');
+  b.disabled=true;b.textContent='रिफ्रेश हो रहा है…';
+  document.getElementById('aftabRefreshStatus').textContent='नया वेबसाइट वर्जन लोड किया जा रहा है।';
+  const target=new URL(window.location.href);
+  target.searchParams.set('aftab_refresh_version',version);
+  target.searchParams.set('aftab_refresh_time',String(Date.now()));
+  window.location.replace(target.toString());
+ };
+}
 async function checkCustomerAppUpdate(){
  try{
-  const r=await db.from('customer_app_updates').select('version,notes,is_required,published_at').eq('is_published',true).order('published_at',{ascending:false}).limit(1).maybeSingle();
+  const r=await db.from('customer_app_updates').select('version,notes,is_published,published_at').eq('is_published',true).order('published_at',{ascending:false}).limit(1).maybeSingle();
   if(r.error||!r.data)return;
-  const u=r.data;
-  if(u.version===(localStorage.getItem('aftab_customer_app_version')||CUSTOMER_APP_VERSION)||localStorage.getItem('aftab_update_dismissed')===u.version)return;
-  const panel=document.createElement('section');panel.className='panel';
-  panel.style.cssText='position:fixed;z-index:9999;left:12px;right:12px;bottom:12px;max-width:600px;margin:auto;border:2px solid #d8b36b;box-shadow:0 8px 35px #0004;background:#fff';
-  panel.innerHTML='<h2>📲 नया ऐप अपडेट उपलब्ध है</h2><p><b>Version '+escapeHtml(u.version)+'</b></p><p>'+escapeHtml(u.notes||'नया अपडेट उपलब्ध है।')+'</p><p class="muted">यह अपडेट ऑनलाइन उपलब्ध है। APK डाउनलोड करने की जरूरत नहीं है।</p><div class="actions"><button class="primary" id="applyCustomerUpdate">नया अपडेट खोलें</button>'+(u.is_required?'':'<button class="soft" id="laterCustomerUpdate">बाद में</button>')+'</div>';
-  document.body.append(panel);
-  panel.querySelector('#applyCustomerUpdate').onclick=()=>{localStorage.setItem('aftab_customer_app_version',u.version);window.refreshCustomerApp()};
-  panel.querySelector('#laterCustomerUpdate')?.addEventListener('click',()=>{localStorage.setItem('aftab_update_dismissed',u.version);panel.remove()});
+  const u=r.data, params=new URL(window.location.href).searchParams;
+  const refreshVersion=params.get('aftab_refresh_version');
+  if(refreshVersion&&refreshVersion===u.version){
+   localStorage.setItem('aftab_customer_app_version',u.version);
+   params.delete('aftab_refresh_version');params.delete('aftab_refresh_time');
+   const clean=new URL(window.location.href);clean.search=params.toString();window.history.replaceState({},'',clean.toString());
+   return;
+  }
+  if(u.version===(localStorage.getItem('aftab_customer_app_version')||CUSTOMER_APP_VERSION))return;
+  showMandatoryCustomerRefresh(u.version,u.notes);
  }catch(e){console.warn('Update check unavailable',e)}
 }
 checkCustomerAppUpdate();
+setInterval(checkCustomerAppUpdate,15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkCustomerAppUpdate()});
 let viewDate=new Date(), selectedDate='', closedCache=[], blockedCache=[], availabilityCache=[];
 const $=id=>document.getElementById(id);
 function showCustomerApp(session, profile){
