@@ -265,6 +265,19 @@ async function loadPublicCustomerCounts(){
  box.innerHTML=a.length?a.map(x=>'<article class="booking" style="display:flex;justify-content:space-between;gap:10px"><b>'+escapeHtml(x.customer_name)+'</b><span class="pill">'+Number(x.booking_count)+' बुकिंग</span></article>').join(''):'<div class="empty">अभी कोई ग्राहक बुकिंग नहीं है।</div>';
 }
 $('ratingForm')?.addEventListener('submit',async e=>{e.preventDefault();const code=$('reviewBookingId').value.trim(),phone=$('reviewPhone').value.trim(),rating=Number($('ratingValue').value),comment=$('reviewComment').value.trim();if(!/^AFT-\d{4}-\d{6}$/i.test(code)||!/^[0-9]{10}$/.test(phone)){$('ratingSubmitMsg').textContent='सही Booking ID और 10 अंकों का बुकिंग मोबाइल नंबर डालें।';return}if(!Number.isInteger(rating)||rating<1||rating>5){$('ratingSubmitMsg').textContent='1 से 5 तक रेटिंग चुनें।';return}$('ratingSubmitMsg').textContent='जाँच और रेटिंग जमा हो रही है…';const r=await db.rpc('submit_customer_review',{p_booking_code:code,p_phone:phone,p_rating:rating,p_review_text:comment});if(r.error){$('ratingSubmitMsg').textContent=r.error.message||'रेटिंग जमा नहीं हुई।';return}$('ratingForm').reset();$('ratingSubmitMsg').textContent='धन्यवाद! आपकी रेटिंग जमा हो गई।';await loadPublicReviews()});
+
+ // Realtime signal: only a harmless revision counter is public; booking rows stay protected by RLS.
+ let publicFeedRealtimeStatus='CONNECTING';
+ db.channel('customer-public-feed-live')
+  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'customer_public_feed_state',filter:'id=eq.1'},()=>{
+   if(!$('customers').classList.contains('hidden'))loadPublicCustomerCounts();
+  })
+  .subscribe(status=>{publicFeedRealtimeStatus=status;});
+ // Fallback only while Realtime is disconnected; no customer action/Refresh is needed.
+ setInterval(()=>{
+  if(publicFeedRealtimeStatus!=='SUBSCRIBED'&&!$('customers').classList.contains('hidden'))loadPublicCustomerCounts();
+ },5000);
+
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 let statusLookupRequest=0;
 $('lookupBookingId')?.addEventListener('input',()=>{$('customerStatusResult').textContent='';});
